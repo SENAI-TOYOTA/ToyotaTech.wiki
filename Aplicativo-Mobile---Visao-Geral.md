@@ -5,26 +5,33 @@
 O ToyotaTech é um aplicativo mobile que permite ao cliente da Toyota acompanhar todas as etapas da compra do seu veículo, desde o pedido até a entrega.
 
 Funcionalidades principais:
-- Autenticação (email/senha e Google)
-- Cadastro e perfil do usuário
+- Autenticação (email/senha e Google OAuth2 PKCE via Cognito Hosted UI)
+- Cadastro, verificação OTP e perfil do usuário
 - Acompanhamento de financiamento
 - Documentos digitais (nota fiscal, CRLV-e, garantia, manual)
 - Programas de recall
-- Tracking de produção do veículo em tempo real
-- Notificações
+- Tracking de produção do veículo em tempo real (via TrackingTable)
+- Notificações (modal placeholder)
 
 ## Stack Tecnológica
 
 | Camada | Tecnologia |
 |---|---|
-| Framework | Expo SDK 54 |
+| Framework | Expo SDK 57 |
 | Navegação | Expo Router v6 (file-based) |
 | UI | React Native 0.81 |
 | Animações | React Native Reanimated 4.1 |
 | Fonte | Afacad (Google Fonts) |
 | Ícones | Lucide React Native |
 | Armazenamento seguro | Expo SecureStore |
-| Autenticação | AWS Cognito (OAuth2 / PKCE) |
-| Backend | AWS Lambda (Python) + API Gateway |
-| Banco de dados | AWS DynamoDB |
+| Autenticação | AWS Cognito (OAuth2 / PKCE, trigger PreSignUp) |
+| Backend | AWS Lambda Python 3.12 (4 funções) + API Gateway HTTP API (SAM) |
+| Banco de dados | AWS DynamoDB (4 tabelas) |
+| Layer comum | layers/common/python/common (responses, cognito, ddb) |
 | Linguagem | TypeScript 5.9 |
+
+## Arquitetura Resumida
+
+Mobile (Expo) → HTTP API (CORS) → 4 Lambdas por domínio → Cognito / DynamoDB via Layer comum.
+
+Tabelas: ProfilesTable (userId), GarageTable (userId), PurchasesTable (purchaseId + GSIs email/cpf/orderId/userId), TrackingTable (vehicleId + timestamp).

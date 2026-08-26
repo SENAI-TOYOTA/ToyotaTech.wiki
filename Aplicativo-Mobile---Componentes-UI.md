@@ -3,29 +3,44 @@
 ## Componentes
 
 ### Logo
-- Texto "ToyotaTech" ("Toyota" vermelho, "Tech" preto)
+- Texto "ToyotaTech" ("Toyota" vermelho #EB0A1E, "Tech" preto)
 - Prop `size` controla tamanho
 - Arquivo: `components/Logo.tsx`
 
 ### Button
-- Variantes: `primary` (vermelho + sombra), `outline` (borda), `ghost` (transparente)
-- Efeito sombra deslocada no primary
-- Animação press com translateX/Y
-- Suporte a ícone + texto
-- Adaptação para telas compactas (<= 390px)
+- Variantes: `primary` (vermelho + sombra deslocada), `outline` (borda preta), `ghost` (transparente)
+- Animação press com translateX/Y (Reanimated)
+- Suporte ícone + texto
+- Adaptação telas compactas (<= 390px)
 - Arquivo: `components/ui/Button.tsx`
 
 ### TextInput
-- Campo com borda preta
-- Ícone opcional à esquerda
+- Campo borda preta, sem prop `icon` (removida na limpeza - 0 usos)
 - Arquivo: `components/ui/TextInput.tsx`
 
 ### SocialButton
 - Quadrado 60x60, borda preta
-- Recebe imagem como ícone (ex: Google)
+- Recebe `source` imagem (ex: `google-icon.png`)
 - Arquivo: `components/ui/SocialButton.tsx`
 
 ### ScreenSectionHeader
-- Título (semiBold) + subtítulo (medium)
+- Título (Afacad_600SemiBold) + subtítulo (Afacad_500Medium)
 - Usado em: financing, vehicle-management, profile, profile-setup
 - Arquivo: `components/ui/ScreenSectionHeader.tsx`
+
+## Theme
+
+Arquivo: `theme.ts` (na raiz, antes `constants/theme.ts`)
+
+```ts
+colors: primary #EB0A1E, black, white, gray #999, grayLight #E5E5E5, background, textPrimary/Secondary, border #CCC
+fonts: regular Afacad_400Regular, medium 500, semiBold 600, bold 700 (4 pesos, Italic removidas)
+spacing: xs 4, sm 8, md 16, lg 24, xl 32, xxl 48
+fontSize: xs 12, sm 14, md 16, lg 20, xl 24, xxl 32, logo 50
+```
+
+## Assets
+
+`assets/images/`: `icon.png`, `splash-icon.png`, `android-icon-*`, `corolla-main/side/news.png`, `google-icon.png`.
+
+Removidos (Issue #231): `react-logo.png`, `react-logo@2x.png`, `react-logo@3x.png`, `partial-react-logo.png`, `Logo_TT.svg`.

@@ -1,73 +1,75 @@
 # Aplicativo Mobile - Rotas e Telas
 
-## Fluxo de Navegação
+## Fluxo de Navegação (AppNavigator em app/_layout.tsx)
 
 ```
 Não autenticado → (auth)/index.tsx → login ou register
 Register → verify-email → login
-Google OAuth → tokens → home
-Autenticado sem perfil → profile-setup → home
+Google OAuth (PKCE) → tokens → fetchMe → profile-setup? → home
+Autenticado sem perfil (fullName/birthDate/cpf incompleto) → /profile-setup → /home
 Autenticado com perfil → (tabs)/home
+isLoadingSession → loading (ActivityIndicator)
 ```
+
+Guards: `isAuthenticated`, `isInAuthGroup`, `isInProfileSetup`, `needsProfile` controlam `router.replace()`.
 
 ## Grupo de Autenticação `(auth)/`
 
 ### `(auth)/index.tsx` - Tela de Entrada
-- Campo de email + botão "Prosseguir"
-- Botão Google (SocialButton)
-- Checkbox de Termos
-- Verifica email via `checkEmail`, redireciona para login ou registro
+- Campo email + botão Prosseguir
+- SocialButton Google (expo-auth-session PKCE via Cognito Hosted UI)
+- Checkbox Termos
+- `checkEmail` decide: existe → login, não existe → register
 
-### `(auth)/login.tsx` - Login
-- Email (pré-preenchido) + senha
-- Toggle visibilidade da senha
-- Erro 403 (email não verificado) → verificação
+### `(auth)/login.tsx`
+- Email pré-preenchido + senha, toggle visibilidade
+- Erro 403 (não verificado) → verify-email
 - Link "NÃO TEM CONTA? CRIAR CONTA"
 
-### `(auth)/register.tsx` - Registro
-- Email (pré-preenchido) + senha
-- Dica de requisitos (8+ caracteres)
-- Após cadastro → verificação de email
+### `(auth)/register.tsx`
+- Email pré-preenchido + senha (dica 8+ caracteres)
+- Após `register` (201) → verify-email
 
-### `(auth)/verify-email.tsx` - Verificação
+### `(auth)/verify-email.tsx`
 - OTP 6 dígitos (react-native-otp-entry)
-- Botões "Verificar" e "Reenviar código"
+- Botões Verificar (`verifyEmail`) e Reenviar (`resendVerification`)
 
-## Telas Autenticadas `(tabs)/`
+## Telas Autenticadas `(tabs)/` (bottom tabs)
 
-### `(tabs)/home.tsx` - Home
-- Saudação com primeiro nome
-- Card hero com imagem do veículo
-- Botão "Verificar Status" → tracking
-- Carousel de destaques
-- Seção "Guia e Novidades"
+_Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notificações agora apenas `notifications.tsx` modal._
 
-### `(tabs)/financing.tsx` - Financiamento
-- Card com dados do veículo
-- Badge parcelas pagas (ex: "12 / 60")
+### `(tabs)/home.tsx`
+- Saudação primeiro nome
+- Card hero `corolla-main.png`
+- Botão "Verificar Status" → `tracking` (hidden)
+- Carousel destaques + "Guia e Novidades"
+
+### `(tabs)/financing.tsx`
+- Card veículo, badge "12 / 60" parcelas
 - Contrato: banco, valor, vencimento
 - Botão "2ª via do boleto"
 
-### `(tabs)/vehicle-management.tsx` - Gestão do Veículo
-- Documentos: Nota fiscal, CRLV-e, Garantia, Manual, Plano de revisões
-- Programas de recall
+### `(tabs)/vehicle-management.tsx`
+- Documentos: Nota fiscal, CRLV-e, Garantia, Manual, Plano revisões
+- Recalls
 
-### `(tabs)/profile.tsx` - Perfil
+### `(tabs)/profile.tsx`
 - Nome, data nascimento, CPF, email (bloq), senha (bloq)
 - CPF bloqueado após preenchimento
-- "Sair da conta" + "Salvar"
+- "Sair da conta" + "Salvar" (`updateProfile` PUT /profile)
 
-### `(tabs)/tracking.tsx` - Tracking (rota oculta, href: null)
-- Card do veículo
+### `(tabs)/tracking.tsx` (hidden, href: null)
+- Card veículo
 - Timeline: Início → Pintura → Montagem → Embarque → Trânsito → Entrega
 - Status: completed / current / pending
+- Dados reais via `fetchGarageStatus` GET /garage/status (TrackingFunction mescla GarageTable + TrackingTable). `services/tracking.ts` permanece mock apenas para dev.
 
 ## Telas Fora das Abas
 
-### `profile-setup.tsx` - Completar Perfil
-- Obrigatória se perfil incompleto
+### `profile-setup.tsx`
+- Obrigatória se `needsProfile`
 - Nome, data nascimento, CPF
-- Usuários Google: opção criar senha
+- Google: opção criar senha via `setPassword` POST /auth/set-password
 
-### `notifications.tsx` - Caixa de Entrada
-- Modal full-screen (placeholder vazio)
+### `notifications.tsx`
+- Modal full-screen placeholder (caixa de entrada vazia)

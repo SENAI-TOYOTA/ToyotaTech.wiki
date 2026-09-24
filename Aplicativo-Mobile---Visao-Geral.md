@@ -26,12 +26,15 @@ Funcionalidades principais:
 | Armazenamento seguro | Expo SecureStore |
 | Autenticação | AWS Cognito (OAuth2 / PKCE, trigger PreSignUp) |
 | Backend | AWS Lambda Python 3.12 (4 funções) + API Gateway HTTP API (SAM) |
-| Banco de dados | AWS DynamoDB (4 tabelas) |
-| Layer comum | layers/common/python/common (responses, cognito, ddb) |
+| Banco de dados | AWS DynamoDB (5 tabelas, inclui rate limit) |
+| Layer comum | layers/common (responses, cognito, cognito_users, ratelimit, ddb) |
+| Rate limit | HTTP API throttle + token bucket /auth/* → 429 |
 | Linguagem | TypeScript 5.9 |
 
 ## Arquitetura Resumida
 
 Mobile (Expo) → HTTP API (CORS) → 4 Lambdas por domínio → Cognito / DynamoDB via Layer comum.
 
-Tabelas: ProfilesTable (userId), GarageTable (userId), PurchasesTable (purchaseId + GSIs email/cpf/orderId/userId), TrackingTable (vehicleId + timestamp).
+Tabelas: AuthRateLimitTable (pk + TTL), ProfilesTable (userId), GarageTable (userId), PurchasesTable (purchaseId + GSIs email/cpf/orderId/userId), TrackingTable (vehicleId + timestamp).
+
+Backend técnico: [Serverless](Backend-Serverless) · [Rate Limiting](Backend-Rate-Limiting) · [Testes](Backend-Testes) · [Operação](Backend-Operacao)

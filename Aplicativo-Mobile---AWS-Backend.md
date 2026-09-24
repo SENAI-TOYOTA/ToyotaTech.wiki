@@ -4,11 +4,13 @@
 
 `AWSTemplateFormatVersion: 2010-09-09`, `Transform: AWS::Serverless-2016-10-31`, Runtime `python3.12`, `MemorySize 256`, `Timeout 10`, `LabRole`.
 
+Detalhe técnico: [Backend Serverless](Backend-Serverless) · [Rate Limiting](Backend-Rate-Limiting)
+
 ## Lambdas (4)
 
 | Lambda | CodeUri | Handler | Env | Rotas HTTP API |
 |---|---|---|---|---|
-| AuthFunction | services/auth/ | handler.lambda_handler | COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, PROFILE_TABLE_NAME | POST /auth/check-email, /register (201), /login, /verify-email, /resend-verification, /refresh, /set-password + PreSignUp trigger |
+| AuthFunction (`toyotatech-auth`) | services/auth/ | handler.lambda_handler | COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, COGNITO_REGION, PROFILE_TABLE_NAME, RATE_LIMIT_TABLE_NAME | POST /auth/check-email, /register (201), /login, /verify-email, /resend-verification, /refresh, /set-password + PreSignUp trigger |
 | ProfileFunction | services/profile/ | handler.lambda_handler | COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, PROFILE_TABLE_NAME | GET /profile, PUT /profile, GET /me |
 | GarageFunction | services/garage/ | handler.lambda_handler | COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, GARAGE_TABLE_NAME, PURCHASE_TABLE_NAME, PROFILE_TABLE_NAME | GET /garage/current, PUT /garage/current, POST /garage/resolve, POST /garage/link |
 | TrackingFunction | services/tracking/ | handler.lambda_handler | TRACKING_TABLE_NAME, GARAGE_TABLE_NAME | GET /garage/status, POST /garage/ingest |
@@ -20,32 +22,42 @@ Todas com `Layers: CommonLayer` e `Role: LabRole`. Cada handler usa `ROUTES` dic
 `CommonLayer`: `ContentUri: layers/common/`, `CompatibleRuntimes: python3.12`
 
 `layers/common/python/common/`:
-- `responses.py`: `ApiError`, `response(status, body)` (Decimal handling, CORS), `parse_body`, `log_error`, `require`, `error_body`
+- `responses.py`: `ApiError`, `response(status, body, headers?)` (Decimal, CORS, optional headers), `parse_body`, `log_error`, `require`, `error_body`
 - `cognito.py`: `cognito_client` (boto3), `COGNITO_USER_POOL_ID/CLIENT_ID`, `extract_token`, `parse_attributes`, `build_user`, `is_federated`, `link_provider`, `get_user_by_access_token`, `initiate_auth`
-- `cognito_users.py`: `scan_by_email`, `find_by_email` (admin_get_user + list_users Filter email + scan), `find_local_by_email`, `link_federated_if_needed`
+- `cognito_users.py`: `find_by_email` (admin_get_user + list_users Filter com escape de `\` e `"`; sem full scan), `find_local_by_email`, `link_federated_if_needed`
+- `ratelimit.py`: token bucket DynamoDB por `route#ip` (ver [Rate Limiting](Backend-Rate-Limiting))
 - `ddb.py`: `dynamodb_resource`, `get_table(name)`
 
 Sem regra de negócio no layer; sem import cross-service.
 
 ## HTTP API
 
-`AWS::Serverless::HttpApi` com `CorsConfiguration`: `AllowOrigins *`, `AllowHeaders Content-Type,Authorization`, `AllowMethods OPTIONS,GET,POST,PUT`.
+`AWS::Serverless::HttpApi`, stage `$default`.
+
+- **Throttle:** `DefaultRouteSettings` Burst 50 / Rate 100
+- **CORS** (propriedade do API Gateway; ignora headers de expose da Lambda):
+  - `AllowOrigins`: parâmetro `AllowedOrigin` (default `*`)
+  - `AllowHeaders`: Content-Type, Authorization
+  - `AllowMethods`: OPTIONS, GET, POST, PUT
+  - `ExposeHeaders`: **Retry-After**
 
 Saída `ApiUrl`: `https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}`
 
-## DynamoDB (4 tabelas PAY_PER_REQUEST)
+## DynamoDB (5 tabelas PAY_PER_REQUEST)
 
 | Tabela | PK / SK | GSIs | Uso |
 |---|---|---|---|
+| AuthRateLimitTable | pk (S) HASH, TTL `ttl` | - | tokens, last_refill — bucket por `METHOD /path#ip` |
 | ProfilesTable | userId (S) HASH | - | fullName, birthDate, cpf, updatedAt (int) |
 | GarageTable | userId (S) HASH | - | order, vehicle, financing, documents, recalls, tracking, trackingUpdatedAt |
-| PurchasesTable | purchaseId (S) HASH | email-index (email HASH), cpf-index (cpf HASH), orderId-index (orderId HASH), userId-index (userId HASH) | purchaseId, orderId, userId, chassi, email, cpf - queried por `purchases.py`/`resolver.py` |
-| TrackingTable | vehicleId (S) HASH, timestamp (N) RANGE | - | vehicleId, timestamp, receivedAt, payload - escrita por `ingest.py`/`store.py`, leitura `latest_event()` |
+| PurchasesTable | purchaseId (S) HASH | email-index, cpf-index, orderId-index, userId-index | purchaseId, orderId, userId, chassi, email, cpf |
+| TrackingTable | vehicleId (S) HASH, timestamp (N) RANGE | - | vehicleId, timestamp, receivedAt, payload |
 
 ## Cognito
 
-- `UserPool`: `ToyotatechUserPool`, `AutoVerifiedAttributes: email`, `LambdaConfig PreSignUp: AuthFunction.Arn`
-- `UserPoolClient`: `toyotatech-client`, `GenerateSecret: false`, `ExplicitAuthFlows: ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH`
+- `UserPool`: `ToyotatechUserPool`, `AutoVerifiedAttributes: email`
+- `LambdaConfig.PreSignUp`: ARN nomeado `function:toyotatech-auth` (evita ciclo CFN)
+- `UserPoolClient`: `toyotatech-client`, `GenerateSecret: false`, `ALLOW_USER_PASSWORD_AUTH`, `ALLOW_REFRESH_TOKEN_AUTH`
 - `AuthFunctionCognitoPermission`: `Principal: cognito-idp.amazonaws.com`, `SourceArn: UserPool.Arn`
 
 ## Variáveis de Ambiente (Mobile .env)
@@ -60,7 +72,7 @@ Saída `ApiUrl`: `https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix
 
 ## Ingest Tracking
 
-`TrackingFunction` aceita `POST /garage/ingest` (HTTP) e invocação direta IoT (sem `requestContext`). `ingest.extract_iot_tracking_payload` + `coerce_iot_tracking_payload` normaliza formatos variados; `store` grava em `TrackingTable`; `GET /garage/status` mescla evento mais recente se `receivedAt >= trackingUpdatedAt`.
+`TrackingFunction` aceita `POST /garage/ingest` (HTTP) e invocação direta IoT (sem `requestContext`). `ingest.extract_iot_tracking_payload` + `coerce_iot_tracking_payload` normaliza formatos; `store` grava em `TrackingTable`; `GET /garage/status` mescla evento mais recente se `receivedAt >= trackingUpdatedAt`.
 
 ## Legado
 

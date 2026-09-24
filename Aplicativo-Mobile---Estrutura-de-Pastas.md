@@ -4,78 +4,74 @@
 apps/mobile/
 ├── app/                          # Rotas (Expo Router file-based)
 │   ├── _layout.tsx               # Layout raiz + AuthProvider + AppNavigator (guards)
-│   ├── (auth)/                   # Grupo de autenticação
-│   │   ├── _layout.tsx
-│   │   ├── index.tsx             # Tela inicial (email + Google PKCE)
+│   ├── (auth)/
+│   │   ├── index.tsx             # Entrada (email + Google PKCE)
 │   │   ├── login.tsx
 │   │   ├── register.tsx
-│   │   └── verify-email.tsx      # OTP 6 dígitos (react-native-otp-entry)
-│   ├── (tabs)/                   # Telas autenticadas (bottom tabs)
-│   │   ├── _layout.tsx
+│   │   └── verify-email.tsx
+│   ├── (tabs)/
 │   │   ├── home.tsx
 │   │   ├── financing.tsx
 │   │   ├── vehicle-management.tsx
 │   │   ├── profile.tsx
-│   │   └── tracking.tsx          # Rota oculta (href: null), timeline produção
-│   ├── profile-setup.tsx         # Completar perfil (obrigatório após cadastro)
-│   └── notifications.tsx         # Caixa de entrada (modal full-screen)
-├── components/
-│   ├── Logo.tsx
-│   └── ui/
-│       ├── Button.tsx            # primary/outline/ghost, sombra deslocada
-│       ├── TextInput.tsx         # borda preta, sem prop icon (removida)
-│       ├── SocialButton.tsx      # 60x60, borda preta
-│       └── ScreenSectionHeader.tsx
-├── contexts/
-│   └── AuthContext.tsx           # SecureStore toyotatech.auth.session
-├── services/
-│   ├── api.ts                    # Camada HTTP única (ApiError, 15s timeout)
-│   ├── auth.ts
-│   ├── garage.ts
-│   ├── profile.ts
-│   └── tracking.ts               # Mockado (fetchTrackingStatus com delay 1s)
-├── types/
-│   ├── auth.ts
-│   ├── garage.ts
-│   ├── tracking.ts
-│   └── profile.ts
-├── theme.ts                      # Cores, fontes, espaçamentos (ex-constants/theme.ts)
-├── profileValidation.ts          # Validação data nascimento (ex-utils/)
-├── assets/images/                # icon.png, splash-icon.png, corolla-*.png, google-icon.png
-│                                 # Removidos: react-logo*, partial-react-logo.png, Logo_TT.svg
-├── app.json / eas.json / eslint.config.js / tsconfig.json
-└── package.json                  # Expo 57, sem knip
+│   │   └── tracking.tsx          # hidden, timeline produção
+│   ├── profile-setup.tsx
+│   └── notifications.tsx
+├── components/                   # Logo.tsx, ui/Button, TextInput, SocialButton, ScreenSectionHeader
+├── contexts/AuthContext.tsx      # SecureStore session
+├── services/                     # api.ts (HTTP única), auth, garage, profile, tracking (mock dev)
+├── types/                        # auth, garage, tracking, profile
+├── theme.ts
+└── profileValidation.ts
 
 apps/server/
-├── template.yaml                 # SAM: 4 Lambdas + HttpApi + 4 DynamoDB + Layer + Cognito
+├── template.yaml                 # SAM: 4 Lambdas + HttpApi (throttle/CORS) + 5 DynamoDB + Layer + Cognito
 ├── services/
-│   ├── auth/                     # handler.py, flows.py, federation.py (PreSignUp)
-│   ├── profile/                  # handler.py, flows.py, validation.py
-│   ├── garage/                   # handler.py, flows.py, demo.py, projection.py, purchases.py, resolver.py, validation.py
-│   └── tracking/                 # handler.py, ingest.py, store.py
-├── layers/common/python/common/  # responses.py, cognito.py, cognito_users.py, ddb.py
-└── legacy/auth_handler.py        # Monolito legado (2135 linhas) - referência
+│   ├── auth/                     # handler.py, flows.py, federation.py + test_*.py
+│   ├── profile/
+│   ├── garage/
+│   └── tracking/
+├── layers/common/python/common/
+│   ├── responses.py              # response/ApiError/CORS/headers
+│   ├── cognito.py
+│   ├── cognito_users.py
+│   ├── ratelimit.py              # token bucket AuthRateLimitTable
+│   └── ddb.py
+└── legacy/auth_handler.py        # monolito legado (Issue #234)
 
-apps/client/                      # Next.js 15 (web) - fora do escopo desta wiki (mobile-only)
+apps/client/                      # Next.js 15 (web) — fora do escopo desta wiki
 ```
 
 ## Descrição dos Grupos
 
 | Pasta | Responsabilidade |
 |---|---|
-| app/ | Rotas Expo Router. Cada arquivo = tela. `()` = grupo lógico. |
+| app/ | Rotas Expo Router. `()` = grupo lógico. |
 | components/ui | Componentes genéricos reutilizáveis. |
-| contexts | Estado global compartilhado (autenticação). |
-| services | Chamadas HTTP à API Gateway, agrupadas por domínio, via `api.ts` única. |
-| types | Interfaces TypeScript compartilhadas. |
-| theme.ts | Valores fixos: colors, fonts (Afacad), spacing, fontSize. |
-| profileValidation.ts | Função pura de validação, co-locada na raiz (pasta utils/ dissolvida). |
+| contexts | Estado global de autenticação. |
+| services | HTTP via `api.ts` única. |
+| types | Interfaces TypeScript. |
 | apps/server/services | Domínios isolados, sem import cruzado. |
 | layers/common | Código compartilhado enxuto, sem regra de negócio. |
-| legacy | Monolito preservado até exclusão (Issue #234). |
+| legacy | Monolito até exclusão (Issue #234). |
+
+## Testes backend
+
+```
+apps/server/services/auth/
+├── conftest.py
+├── test_auth_functional.py
+├── test_login_worst_case.py
+├── test_register_worst_case.py
+└── test_rate_limit.py
+apps/server/services/tracking/
+├── conftest.py
+└── test_tracking.py
+```
+
+Ver [Testes](Backend-Testes).
 
 ## Mudanças da Limpeza (Issue #231)
 
-- Deletados: `react-logo*.png`, `partial-react-logo.png`, `Logo_TT.svg`, `notifications-tab.tsx`, `utils/`, `constants/`, `knip` (+ `knip.json`)
-- Movidos: `constants/theme.ts` → `theme.ts`, `utils/profileValidation.ts` → `profileValidation.ts` (atualizar 19 imports)
-- Removidos: prop `icon` do `TextInput`, fontes Italic não usadas.
+- Deletados: `react-logo*`, `Logo_TT.svg`, `utils/`, `constants/`, `knip`
+- Movidos: `constants/theme.ts` → `theme.ts`, `utils/profileValidation.ts` → `profileValidation.ts`

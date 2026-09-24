@@ -4,12 +4,11 @@
 
 - `apiRequest<T>(path, options)`: fetch genérico
 - Timeout: 15s (AbortController → ApiError 408)
-- URL base: `EXPO_PUBLIC_API_URL` (trim + remove trailing /) - erro se não configurada
+- URL base: `EXPO_PUBLIC_API_URL`
 - Headers: `Content-Type: application/json` + `Authorization: Bearer <token>` se fornecido
 - Classe `ApiError extends Error { status: number }`
 - Suporte: GET, POST, PUT
-- Parse: `response.text()` → `JSON.parse`, log em `__DEV__` se inválida
-- Log de erro suprimível via `suppressErrorLog` (usado em refresh/fetchMe)
+- **429:** corpo inclui `retryAfter`; tratar com backoff (não mascarar como erro genico)
 
 ## auth.ts - Autenticação
 
@@ -24,7 +23,7 @@
 | `refreshSession(payload)` | /auth/refresh | POST | AuthFunction |
 | `setPassword(token, payload)` | /auth/set-password | POST | AuthFunction |
 
-Todas via `apiRequest`. `fetchMe`/`refreshSession` aceitam `suppressErrorLog`.
+Todas sujeitas a rate limit por IP+rota (ver [Rate Limiting](Backend-Rate-Limiting)).
 
 ## garage.ts - Garagem
 
@@ -33,9 +32,7 @@ Todas via `apiRequest`. `fetchMe`/`refreshSession` aceitam `suppressErrorLog`.
 | `fetchGarageCurrent(token)` | /garage/current | GET | GarageFunction |
 | `fetchGarageStatus(token)` | /garage/status | GET | TrackingFunction |
 | `resolveGarage(token)` | /garage/resolve | POST | GarageFunction |
-| `linkGaragePurchase(token, {purchaseId|orderId})` | /garage/link | POST | GarageFunction |
-
-`fetchGarageStatus` retorna `{ tracking: TrackingInfo }`, mesclando `GarageTable.tracking` + último evento `TrackingTable` se `receivedAt >= trackingUpdatedAt`.
+| `linkGaragePurchase(token, ...)` | /garage/link | POST | GarageFunction |
 
 ## profile.ts - Perfil
 
@@ -44,10 +41,7 @@ Todas via `apiRequest`. `fetchMe`/`refreshSession` aceitam `suppressErrorLog`.
 | `fetchProfile(token)` | /profile | GET | ProfileFunction |
 | `updateProfile(token, payload)` | /profile | PUT | ProfileFunction |
 
-Validação de `birthDate`/`cpf` no backend (`validation.py`), `updatedAt` como int.
-
 ## tracking.ts - Tracking Mockado (dev apenas)
 
-- `fetchTrackingStatus(vehicleId): Promise<TrackingInfo>` - delay 1s, steps estáticos (Início → Pintura → Montagem → Embarque → Trânsito → Entrega, currentIndex 3)
-- Não chama API. Em produção, usar `garage.ts#fetchGarageStatus`.
-- Mantido para desenvolvimento isolado de UI.
+- `fetchTrackingStatus` — delay 1s, steps estáticos
+- Produção: `garage.ts#fetchGarageStatus` (GET /garage/status)

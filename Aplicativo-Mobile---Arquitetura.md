@@ -6,24 +6,27 @@
 Mobile App (Expo/React Native)
     |
     v
-API Gateway HTTP API (CORS: *, Content-Type, Authorization)
+API Gateway HTTP API (CORS + throttle 50/100)
     |
-    +---> AuthFunction (Python 3.12 + CommonLayer) ---> Cognito User Pool + ProfilesTable
+    +---> AuthFunction (Python 3.12 + CommonLayer)
+    |         |-- rate limit token bucket (AuthRateLimitTable)
+    |         +--> Cognito User Pool + ProfilesTable
     +---> ProfileFunction ------------------------------> Cognito + ProfilesTable
     +---> GarageFunction ------------------------------> GarageTable + PurchasesTable + ProfilesTable
     +---> TrackingFunction ----------------------------> TrackingTable + GarageTable
             |
-            +---> CommonLayer (layers/common/python/common: responses, cognito, cognito_users, ddb)
+            +---> CommonLayer (responses, cognito, cognito_users, ratelimit, ddb)
 ```
 
-API Gateway roteia direto por path/método. Cada Lambda resolve via `ROUTES` e retorna `response()` padronizado. Erros via `ApiError`.
+API Gateway roteia por path/método. Cada Lambda resolve via `ROUTES` e retorna `response()` padronizado. Erros via `ApiError`.
 
 ## Fluxo de Comunicação
 
 1. App chama `apiRequest()` com `EXPO_PUBLIC_API_URL` + `Authorization: Bearer <accessToken>`
-2. HTTP API encaminha para Lambda correspondente (sem monolito)
-3. Lambda valida config (`COGNITO_USER_POOL_ID`, etc.), extrai token, opera Cognito/DynamoDB via Layer
-4. Retorna JSON padronizado (CORS habilitado) para o app
+2. HTTP API aplica CORS/throttle e encaminha para a Lambda
+3. Auth: `enforce_rate_limit` por IP+rota antes do `flows.*`
+4. Lambda valida config, extrai token, opera Cognito/DynamoDB via Layer
+5. Retorna JSON padronizado (429 inclui `retryAfter` + `Retry-After`)
 
 ## Lambdas e Rotas (template.yaml)
 
@@ -41,14 +44,15 @@ API Gateway roteia direto por path/método. Cada Lambda resolve via `ROUTES` e r
 | App | Interface, navegação, estados, chamadas de serviço |
 | Services | `services/api.ts` única camada HTTP (timeout 15s, ApiError), `auth.ts`, `garage.ts`, `profile.ts` |
 | Context | `AuthContext.tsx` estado global, SecureStore, refresh automático |
-| HTTP API | Roteamento direto, CORS, sem authorizer Lambda (validação via token nas Lambdas) |
+| HTTP API | Roteamento, CORS, throttle stage; sem authorizer Lambda (token validado nas Lambdas) |
 | Lambdas | Lógica de domínio isolada, sem import cross-service, tratamento único ApiError |
-| Layer comum | Helpers genéricos: `responses.py` (response, ApiError, parse_body), `cognito.py`, `cognito_users.py`, `ddb.py` |
-| DynamoDB | 4 tabelas PAY_PER_REQUEST (ver AWS Backend) |
-| Cognito | User Pool + UserPoolClient (ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH), trigger PreSignUp → AuthFunction |
+| Layer comum | Helpers: `responses.py`, `cognito.py`, `cognito_users.py`, `ratelimit.py`, `ddb.py` |
+| DynamoDB | 5 tabelas PAY_PER_REQUEST (ver AWS Backend) |
+| Cognito | User Pool + UserPoolClient, trigger PreSignUp → AuthFunction |
 
 ## Cross-Service e Layer
 
 - Nenhum import entre `services/*`. Código compartilhado apenas via `layers/common`.
-- Regra de negócio fica nos `flows.py` de cada service; helpers genéricos no layer.
+- Regra de negócio nos `flows.py`; helpers genéricos no layer.
+- Rate limit e mapeamento 429 documentados em [Rate Limiting](Backend-Rate-Limiting).
 - `legacy/auth_handler.py` mantido como referência até migração completa (Issue #234).

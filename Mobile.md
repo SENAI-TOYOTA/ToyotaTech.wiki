@@ -20,3 +20,5 @@ Documentação técnica do projeto ToyotaTech — app mobile (Expo) e backend se
 - [Rate Limiting e Segurança](Backend-Rate-Limiting)
 - [Testes e Qualidade](Backend-Testes)
 - [Operação e Incidentes](Backend-Operacao)
+- [Backlog de Limpeza](Backlog-Limpeza)
+- [Handoff de Sessão](Handoff)

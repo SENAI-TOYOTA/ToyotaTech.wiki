@@ -8,20 +8,20 @@ Documento de continuidade. Última atualização: **2026-10-07**.
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `64539f1`, **sincronizado** com `origin/develop` |
-| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `64539f1` |
-| Testes locais | **208** pytest · **24** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
-| Lab AWS | **não acessado nesta sessão** — credenciais não foram fornecidas; estado abaixo é do registro de 2026-10-06 |
+| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `132a56a`, **sincronizado** com `origin/develop` |
+| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `132a56a` |
+| Testes locais | **210** pytest · **28** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
+| Lab AWS | **ativo** — conta `886885695506`, `us-east-1`, credenciais fornecidas nesta sessão |
 | Credenciais | só via `export` na MESMA chamada (não persistem entre chamadas) |
-| Stack `toyotatech` | registrado como `UPDATE_COMPLETE` em 2026-10-06 — **não reverificado** |
+| Stack `toyotatech` | **`UPDATE_COMPLETE`** — 2 deploys nesta sessão, ambos sem rollback |
 | ApiUrl | `https://a46zoh0zll.execute-api.us-east-1.amazonaws.com` (stage `$default`) |
 | Cognito | pool `us-east-1_ZzJL63Bzk`, client `2d6otrpmbjagl0tnl98oojijc`, domínio `toyotatech-mobile` |
-| Concorrência | auth 4 · garage 2 · profile 2 · tracking 1 = **9 de 10** (registro de 2026-10-06) |
+| Concorrência | auth 4 · garage 2 · profile 2 · tracking 1 = **9 de 10** (verificada após cada deploy) |
 | Throttle da stage | `BurstLimit 10` / `RateLimit 20` |
 | Wiki | `ToyotaTech.wiki.git` |
 | Ambiente | sem Docker, sem navegador/playwright, sem `moto` |
 
-> A sessão de 2026-10-07 trabalhou **somente local**. Nenhuma requisição foi feita à API do lab e nenhum deploy ocorreu. Ver "Cuidados com o lab" abaixo.
+> Os deploys de 2026-10-07 ficaram **dentro do orçamento de requests**: 4 chamadas à API no total, todas em `/auth/register`, sequenciais. Concorrência e throttle reconferidos antes e depois e inalterados.
 
 ## Cuidados com o lab
 
@@ -72,10 +72,11 @@ Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** ap�
 ## Entregas desta sessão (commits)
 
 ```
+132a56a fix: reject passwords with edge whitespace instead of normalizing them (#261)
 64539f1 fix: keep password validation aligned with what cognito stores (#261)
 ```
 
-Push em `develop` feito, CI 4/4 verde em `64539f1`.
+Push em `develop` feito, CI 4/4 verde nos dois commits. Dois `sam deploy` no lab, ambos `UPDATE_COMPLETE`.
 
 ### Registro da sessão 2026-10-06 (preservado)
 
@@ -111,14 +112,28 @@ O código do card já estava mergeado. A revisão do fonte encontrou 5 desvios; 
 - **Paridade py ↔ ts.** `apps/mobile/__tests__/passwordPolicyParity.test.ts` lê a `frozenset` do fonte Python e valida a lista do mobile.
 - **`is_complete` aceita CPF sem DV** — pré-existente (`git show 9cab3b9~1`), não é regressão. Virou #290.
 
-**As correções não foram validadas ao vivo.** Ficam para o próximo deploy, para não somar requisições no lab.
+**Revisado em 2026-10-07:** as correções foram validadas ao vivo. Ver a tabela abaixo.
 
 ## Validação ao vivo (API real)
 
 - 7/7 (2026-10-06): senha fraca (`password123`, `12345678`, `short`) → 400; CPF `12345678901` e sequencial → 400; CPF válido `529.982.247-25` → 201; refresh inválido → 401
 - 4/4 após mudança no app client: `check-email` 200 · login errado 401 · refresh 401 · register 201
 - Authorize: `openid email profile aws.cognito.signin.user.admin` → **302 para tela de login**; com `offline_access` → `invalid_scope`
-- Nenhuma validação ao vivo foi feita em 2026-10-07
+
+### 2026-10-07 — validação ao vivo do #261
+
+**4 requisições**, todas em `/auth/register`, sequenciais. Zero chamadas fora desse orçamento.
+
+| # | Senha | Resultado | O que provou |
+|---|---|---|---|
+| 1 | `"Abc1234 "` | 400 `Dados inválidos.` | Cognito **recusa** senha com espaço nas pontas (`InvalidParameterException`) |
+| 2 | `"Admin@2024"` | 400 mensagem de política | **blocklist funcionando** |
+| 3 | `"P@ssw0rd2026"` | **201** | controle: register íntegro, mesmo padrão de e-mail |
+| 4 | `"Abc1234 "` | 400 `A senha não pode começar ou terminar com espaço.` | correção do `132a56a` no ar |
+
+**Erro próprio, corrigido:** o `64539f1` removeu o `.strip()` partindo da premissa de que espaço em senha é legítimo. A premissa é falsa para o Cognito. O servidor passava a validar a senha e o Cognito recusava com mensagem opaca — a divergência com o mobile só mudou de camada. O `132a56a` troca normalização por **rejeição explícita** nos dois lados, com mensagem que nomeia o problema. Espaço interno segue passando intacto.
+
+Pendência menor: usuário de teste `qa261c@example.com` ficou criado e não confirmado no pool do lab. Sem efeito.
 
 ## Fluxo de trabalho (regras)
 1. Board: **Project 30**, campo **Status** — Backlog `f75ad846`, In Progress `47fc9ee4`, In Review `3bebfd87`, Done `98236657`

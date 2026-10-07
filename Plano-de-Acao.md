@@ -1,6 +1,6 @@
 # Plano de Ação
 
-Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-07** (base `develop @ 64539f1`).
+Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-07** (base `develop @ 132a56a`).
 
 Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff).
 
@@ -8,14 +8,14 @@ Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o 
 
 | Item | Estado |
 |---|---|
-| `develop` | `64539f1`, sincronizado, árvore limpa |
-| CI | 4 workflows **success** em `64539f1` |
-| Qualidade backend | `ruff check` ✓ · `ruff format --check` (42) ✓ · detector comments ✓ · **208 pytest** ✓ |
-| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **24 jest** ✓ |
-| Lab AWS | **não acessado em 2026-10-07** — credenciais não fornecidas |
+| `develop` | `132a56a`, sincronizado, árvore limpa |
+| CI | 4 workflows **success** em `132a56a` |
+| Qualidade backend | `ruff check` ✓ · `ruff format --check` (42) ✓ · detector comments ✓ · **210 pytest** ✓ |
+| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **28 jest** ✓ |
+| Lab AWS | **ativo** — conta `886885695506`, `us-east-1` |
 | Credenciais | só via `export` na MESMA chamada (não persistem) |
 | `~/.aws/credentials` | guarda credencial antiga; **escrita negada** no ambiente |
-| Stack `toyotatech` | `UPDATE_COMPLETE` em 2026-10-06 — **não reverificado** |
+| Stack `toyotatech` | **`UPDATE_COMPLETE`** — 2 deploys em 2026-10-07, sem rollback |
 | Docker / navegador / `moto` | indisponíveis |
 
 ### Cards alterados em 2026-10-07
@@ -29,9 +29,11 @@ Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o 
 ### Entregue em 2026-10-07
 
 - **`64539f1`** → revisão completa do #261 (código já mergeado). 5 desvios encontrados, 2 corrigidos, 1 virou issue, 2 eram cobertura. Detalhes em [Handoff](Handoff).
-- **Push** da `develop` feito. CI 4/4 verde.
-- **Zero requisições na AWS** nesta sessão — decisão deliberada, para não arriscar o limite do lab. As correções de senha entram no próximo deploy.
-- **208 pytest** (era 202) e **24 jest** (era 6).
+- **`132a56a`** → correção do erro próprio encontrado na validação ao vivo: rejeitar espaço nas pontas em vez de normalizar. API e mobile concordam, e o Cognito nunca recebe senha que recusa.
+- **2 `sam deploy`** no lab, ambos `UPDATE_COMPLETE`. Concorrência 9/10 e throttle 10/20 reconferidos antes e depois, inalterados.
+- **4 requisições** à API, todas em `/auth/register`, sequenciais. Tabela de resultados no [Handoff](Handoff).
+- **210 pytest** (era 202) e **28 jest** (era 6). CI 4/4 verde em `132a56a`.
+- **#291** — o bypass de `\n` final ficou inalcançável: a regra de whitespace roda antes do regex.
 
 ## 2. Sequência de execução
 
@@ -109,7 +111,7 @@ Issues de produto criadas em 2026-10-07, saídas da revisão do #261: **#290** (
 2. Mutar card via `gh project item-edit` (nunca `updateProjectV2Item`)
 3. Fechar issue somente após OK do usuário
 4. Card em issue revisada sai de **In Review** só por decisão do usuário
-5. Commit `tipo: mensagem (#issue)`; código sem comentários; `ruff` + `ruff format` + **208** pytest + **24** jest antes de push
+5. Commit `tipo: mensagem (#issue)`; código sem comentários; `ruff` + `ruff format` + **210** pytest + **28** jest antes de push
 6. Push em `develop` exige os 4 checks verdes
 7. Instalar dependência nova só com autorização prévia
 8. Ação externa (deploy, escrita em nuvem) só com autorização prévia
@@ -125,7 +127,7 @@ Issues de produto criadas em 2026-10-07, saídas da revisão do #261: **#290** (
 | `moto` | não instalado | bloqueia #286 até autorização |
 | Node 24 + 596 deps mobile | ok | `tsc`/`eslint`/`prettier` executam |
 | `flask`, `boto3`, `pytest`, `ruff`, `sam` | ok | backend testável localmente |
-| Credencial AWS | **não fornecida em 2026-10-07** | nada foi feito na nuvem nesta sessão |
+| Credencial AWS | fornecida em 2026-10-07 | exportar o trio na mesma chamada |
 | Escrita em `~/.aws/credentials` | negada | credencial só via `export` na mesma chamada |
 | Env vars entre chamadas | não persistem | cada chamada AWS reexporta o trio |
 

@@ -24,7 +24,7 @@
 
 - Persistência: SecureStore (`toyotatech.auth.session`)
 - Estrutura: `{ accessToken, idToken, refreshToken, expiresAt }`
-- Refresh automático se 401 via POST /auth/refresh
+- Refresh roda no cold start (`hydrateSession`) e num retry manual de 401. **Sem interceptor**: chamada com access token expirado no meio da sessão ainda derruba o usuário — é o escopo de [#289](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/289)
 - Refresh falha → limpa sessão → `/(auth)`
 - `setPassword` POST /auth/set-password para federados criarem senha local
 

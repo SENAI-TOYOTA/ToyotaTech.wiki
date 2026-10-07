@@ -1,6 +1,8 @@
 # Backlog de Limpeza
 
-Mapeamento read-only do repositório (2026-09-23, `develop @ c30d4f8`). Cada item virou issue + card no **Project 30 → Backlog**.
+Mapeamento read-only do repositório (2026-09-23, `develop @ c30d4f8`). Cada item virou issue + card no **Project 30**.
+
+Status dos cards em **2026-10-06**: **Done** = #268, #276, #281. Os demais seguem em **Backlog**.
 
 ## Visão geral do repo
 
@@ -11,7 +13,7 @@ Mapeamento read-only do repositório (2026-09-23, `develop @ c30d4f8`). Cada ite
 | `apps/server` | 39 | 217 KB | ativo |
 | `docs` | 19 | 7,9 MB | ~95% binários (PNG/PDF) |
 | `infra` | 8 | 14 KB | sem refs em CI/docs |
-| `.github` | 2 workflows | 1 KB | lint only |
+| `.github` | 4 workflows | 4 KB | lint + tests (todos verdes) |
 | **Total tracked** | **176** | **~18,4 MB** | `.git` ~24 MB |
 
 Verificado: `legacy/` e monolito C# **já removidos** (2026-08-26); sem TODO/FIXME; sem segredos reais no git (só stubs `AWS_*_KEY="testing"` e `admin123` local no compose).
@@ -20,9 +22,9 @@ Verificado: `legacy/` e monolito C# **já removidos** (2026-08-26); sem TODO/FIX
 
 | Issue | Card | Problema | Esforço |
 |---|---|---|---|
-| [#268](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/268) | CI forbid-comments | `backend-lint.yml` faz `grep '#'` e casa `#` em strings (`ratelimit.py` `f"{route}#{ip}"`, `#ttl`; `test_rate_limit.py`) → check vermelho desde #260 | S–M |
-| [#269](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/269) | .gitignore raiz | Falta `.env*`, `.venv/`, `coverage/`, `node_modules` raiz | S |
-| [#270](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/270) | Refs quebradas | `api.ts:16` cita `deploy.ps1` deletado; `SAGA.md` imagem com path errado | S |
+| [#268](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/268) **Done** | CI forbid-comments | `backend-lint.yml` faz `grep '#'` e casa `#` em strings (`ratelimit.py` `f"{route}#{ip}"`, `#ttl`; `test_rate_limit.py`) → check vermelho desde #260 | S–M |
+| [#269](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/269) | .gitignore raiz | Falta `.env*`, `coverage/`, `node_modules` raiz (`.venv/` e `.env` já cobertos) | S |
+| [#270](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/270) | Refs quebradas | `api.ts:88` cita `deploy.ps1` deletado; `SAGA.md:58` imagem com path errado | S |
 | [#271](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/271) | infra volumes | Compose ↔ .gitignore divergentes; README com serviços inexistentes; `version: 3.8` | S |
 
 ## P2 — should
@@ -33,8 +35,8 @@ Verificado: `legacy/` e monolito C# **já removidos** (2026-08-26); sem TODO/FIX
 | [#273](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/273) | Docs monolito | `docs/backend.md`, `frontend.md`, `BD/UML/CD.md` descrevem C#/Postgres deletado; 0 inbound na maioria | M |
 | [#274](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/274) | Código/assets órfãos | `client/status`, `mobile/notifications.tsx`, ~5,5 MB PDFs/PNGs/SVGs sem ref | S–M |
 | [#275](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/275) | Deps não usadas | client: `three`/`react-360`; mobile: 11 candidatas (validar peers) | S–M |
-| [#276](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/276) | CI pytest + client | 175 testes nunca rodam no CI; `apps/client` sem lint CI | S–M |
-| [#277](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/277) | Testes garage/profile | 0 testes nesses services; 2 conftest divergentes | M |
+| [#276](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/276) **Done** | CI pytest + client | pytest e typecheck agora rodam na CI (4 workflows) | — |
+| [#277](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/277) | Testes garage/profile | 0 testes nesses services; 3 conftest divergentes | M |
 | [#279](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/279) | Decisão infra/ | Manter ou remover stack docker local IoT | S (decisão) |
 
 ## P3 — polish
@@ -43,7 +45,7 @@ Verificado: `legacy/` e monolito C# **já removidos** (2026-08-26); sem TODO/FIX
 |---|---|---|---|
 | [#278](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/278) | Higiene mobile | app.json slug/package, imagens 5,5 MB, naming PT/raiz | M |
 | [#280](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/280) | Git branches | main/develop divergidas (~16/18); órfãs `chatbot-toyota-giza`, `feature/web-restructure` | S |
-| [#281](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/281) | Testes mobile/client | Zero testes fora do server | L |
+| [#281](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/281) **Done** | Testes mobile/client | jest no mobile (6 testes); `apps/client` segue sem lint CI | — |
 
 ## Lixo local (sem issue — limpar na estação)
 

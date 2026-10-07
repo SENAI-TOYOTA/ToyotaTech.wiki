@@ -27,7 +27,7 @@ Guards: `isAuthenticated`, `isInAuthGroup`, `isInProfileSetup`, `needsProfile` c
 - Link "NÃO TEM CONTA? CRIAR CONTA"
 
 ### `(auth)/register.tsx`
-- Email pré-preenchido + senha (dica 8+ caracteres)
+- Email pré-preenchido + senha (dica: 8-128 caracteres, com maiúscula, minúscula e número)
 - Após `register` (201) → verify-email
 
 ### `(auth)/verify-email.tsx`

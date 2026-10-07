@@ -8,10 +8,11 @@
 | Região | `us-east-1` |
 | Credenciais | Temporárias — expiram; policy `voc-cancel-cred` cancela par antigo |
 | Status em 2026-09-23 | **Conta desativada** ~17:35 -07:00; lab fechado ao reabrir |
+| Status em 2026-10-06 | **Lab ativo**, credenciais válidas (`voclabs`, `886885695506`); stack `toyotatech` **`UPDATE_COMPLETE`** |
 
 Sintomas de expiração: `AccessDenied` com `voc-cancel-cred` em `cloudformation:*` / `lambda:UpdateFunctionCode`; `sts:GetCallerIdentity` pode continuar OK por pouco tempo.
 
-### Recuperação (quando o lab voltar)
+### Recuperação (lab fora) — já executado em 2026-10-06
 
 1. Gerar credenciais novas no Academy  
 2. `aws sts get-caller-identity`  
@@ -20,7 +21,12 @@ Sintomas de expiração: `AccessDenied` com `voc-cancel-cred` em `cloudformation
 5. Deploy (ver abaixo)  
 6. Smoke 429 / CORS  
 
+Resultado de 2026-10-06: `UPDATE_COMPLETE` sem rollback, concorrência 4/2/2/1 = 9/10, smoke 7/7 + 4/4 aprovados.  
+**Antes de qualquer deploy**: checar `describe-stacks` (sem `UPDATE_ROLLBACK_*`) e `get-function-concurrency` (9/10 — limite do lab é 10).
+
 ## Deploy
+
+Regra: rodar `sam build` **sem** pipe mascarando exit code (um `--quiet` inexistente já passou despercebido e o deploy rodou com build velho).
 
 ```bash
 export AWS_ACCESS_KEY_ID=...
@@ -67,12 +73,13 @@ Eventos úteis: `Rate limit store error.`, `Cognito error.`, `Internal error.` (
 
 | Status | Assunto |
 |---|---|
-| Em review (#260) | Deploy do `ExposeHeaders` pode faltar se stack não recuperada |
-| Conta off | Sem deploy/smoke novos até reabrir lab |
-| Decisão | WAF não aplicável a HTTP API no lab |
+| Em review (#260) | `ExposeHeaders` e 429 validados ao vivo; throttle real é `Burst 10 / Rate 20` |
+| Lab | Ativo em 2026-10-06; credenciais só via `export` na mesma chamada |
+| Decisão | WAF não aplicável a HTTP API no lab (WebACL só aceita REST API) |
 | Legado | `apps/server/legacy/auth_handler.py` (exclusão prevista #234) |
+| Pendente | #289 — interceptor de refresh em `apiRequest` |
 
 ## Board (Project 30)
 
 Fluxo: Backlog → In Progress → In Review → Done.  
-Issue #260 permanece **aberta**, card **In Review** até revisão e deploy validados.
+Board em 2026-10-06: **In Review (6)** #260, #261, #266, #282, #283, #284 · **Backlog (15)** · **Done (47)**.

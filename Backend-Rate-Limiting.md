@@ -63,8 +63,8 @@ OPTIONS e PreSignUp não passam pelo bucket.
 - `test_register_worst_case.py`, `test_login_worst_case.py` (throttling Cognito → 429)
 - `test_auth_functional.py`
 
-Rodar: `ruff check apps/server` e `pytest apps/server/services/auth apps/server/services/tracking`
+Rodar: `ruff check apps/server` e `python3 -m pytest apps/server -q` (auth, tracking e tests/contract — 202 testes)
 
 ## Pendência operacional
 
-Conta AWS Academy desativada em **2026-09-23**. Fix de `ExposeHeaders` pode estar no template local sem deploy, ou stack em `UPDATE_ROLLBACK_FAILED` se o último deploy falhou. Ao reativar lab: `ContinueUpdateRollback` se preciso → `sam deploy` → revalidar header + 429.
+Conta AWS Academy ficou desativada em **2026-09-23** e voltou em **2026-10-06**. Nesse meio tempo a stack foi criada do zero e recriada: hoje está `UPDATE_COMPLETE`, com `ExposeHeaders` e 429 validados ao vivo. Throttle real da stage: `BurstLimit 10` / `RateLimit 20` (o plano original pedia 50/100).

@@ -1,37 +1,37 @@
 # Plano de Ação
 
-Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-06** (base `develop @ 319b290`).
+Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-07** (base `develop @ 64539f1`).
 
 Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff).
 
-## 1. Estado de partida (2026-09-29) — atualizado em 2026-10-06
+## 1. Estado de partida (2026-09-29) — atualizado em 2026-10-07
 
 | Item | Estado |
 |---|---|
-| `develop` | `eb80670`, sincronizado, árvore limpa |
-| CI | Backend Lint **success**, Frontend Lint **success** |
-| Qualidade backend | `ruff check` ✓ · `ruff format --check` (42) ✓ · detector comments ✓ · **202 pytest** ✓ |
-| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ |
-| Lab AWS | **aceso** — conta `voclabs`, `886885695506`, `us-east-1` |
-| Credenciais | válidas; só via `export` na MESMA chamada (não persistem) |
+| `develop` | `64539f1`, sincronizado, árvore limpa |
+| CI | 4 workflows **success** em `64539f1` |
+| Qualidade backend | `ruff check` ✓ · `ruff format --check` (42) ✓ · detector comments ✓ · **208 pytest** ✓ |
+| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **24 jest** ✓ |
+| Lab AWS | **não acessado em 2026-10-07** — credenciais não fornecidas |
+| Credenciais | só via `export` na MESMA chamada (não persistem) |
 | `~/.aws/credentials` | guarda credencial antiga; **escrita negada** no ambiente |
-| Stack `toyotatech` | **`UPDATE_COMPLETE`** — `ApiUrl` resolve; `ReservedConcurrent` 4/2/2/1 = 9/10 |
+| Stack `toyotatech` | `UPDATE_COMPLETE` em 2026-10-06 — **não reverificado** |
 | Docker / navegador / `moto` | indisponíveis |
 
-### Cards alterados nesta sessão
+### Cards alterados em 2026-10-07
 
 | # | Issue | Card | Issue |
 |---|---|---|---|
-| #260 | WAF e rate limiting em `/auth/*` | **In Review** | OPEN |
-| #268 | Corrigir step forbid-comments no backend-lint | **Done** | OPEN |
+| #261 | Política de senha e CPF | **Done** | CLOSED |
+| #290 | `is_complete` exige CPF com DV | **Backlog** | OPEN (criada) |
+| #291 | `$` do regex casa antes de `\n` | **Backlog** | OPEN (criada) |
 
-### Entregue nesta sessão
+### Entregue em 2026-10-07
 
-- **#268** → `8e35cba`: `ruff format` nos 2 arquivos que derrubavam o CI + `apps/server/scripts/forbid_comments.py` (detector `tokenize`, ignora `#` em strings) no lugar do `grep '#'` cru.
-- **Deploy #260** → stack `toyotatech` criada do zero em lab novo (não havia stack anterior), `CREATE_COMPLETE`, com `ExposeHeaders: [Retry-After]`.
-- **Smoke #260** → baseline 200 · preflight 204 · burst 40 = `{200: 30, 429: 10}` · `retry-after: 1` · `access-control-expose-headers: retry-after` no 429 cross-origin.
-- **`eb80670`** → `.env.example` com Outputs novos + `apps/server/scripts/smoke_429.py` (lê `SMOKE_API_URL`).
-- **Diagnóstico mobile** (somente leitura) → 5 lacunas, 4 viraram issue (#282–#285).
+- **`64539f1`** → revisão completa do #261 (código já mergeado). 5 desvios encontrados, 2 corrigidos, 1 virou issue, 2 eram cobertura. Detalhes em [Handoff](Handoff).
+- **Push** da `develop` feito. CI 4/4 verde.
+- **Zero requisições na AWS** nesta sessão — decisão deliberada, para não arriscar o limite do lab. As correções de senha entram no próximo deploy.
+- **208 pytest** (era 202) e **24 jest** (era 6).
 
 ## 2. Sequência de execução
 
@@ -40,6 +40,7 @@ Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o 
 Nada é executado sem ordem.
 
 - [x] Fechar **#268** — fechada, card **Done**
+- [x] Fechar **#261** — fechada em 2026-10-07 após revisão, card **Done**
 - [ ] **#260** segue **In Review** — validação ao vivo feita; destino só por decisão do usuário
 
 ### Fase 1 — Preparação sem lab
@@ -55,11 +56,13 @@ Objetivo: transformar a validação feita por leitura de código em algo repetí
   - [ ] Ligar ao CI
 - [x] **#285** `tsc --noEmit` como gate em `frontend-lint.yml` — **Done**
 
+> Os sub-itens da #286 seguem desmarcados porque **não há evidência de que cada um foi feito** — só o fechamento do card. O que existe hoje são 8 testes de contrato em `apps/server/tests/contract/`. Reconciliar na próxima revisão.
+
 **Restrição:** sem escrita em nuvem e sem alteração em `flows.py`/`handler.py`. Código de teste à parte.
 
 ### Fase 2 — Lacunas de código
 
-Issues criadas em 2026-09-29. **#282, #283, #284 estão em In Review** desde 2026-10-06.
+Issues criadas em 2026-09-29. **#282, #283, #284 continuam em In Review** em 2026-10-07.
 
 | # | Issue | Lacuna |
 |---|---|---|
@@ -73,18 +76,20 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 
 > **#282 é consequência direta do #260.** Ao tocá-lo, o card do #260 permanece **In Review**.
 
-### Fase 3 — Lab de volta: validação de condição real — **CONCLUÍDA (2026-10-06)**
+### Fase 3 — Lab de volta: validação de condição real — **PARCIAL (2026-10-06)**
 
-Único momento que atende "tem que funcionar igual quando apontar pra nuvem".
+Único momento que atende "tem que funcionar igual quando apontar pra nuvem". Reconciliado em 2026-10-07 com o que o [Handoff](Handoff) registra.
 
-- [ ] Lab acessível → credencial nova no Academy
-- [ ] **Decisão**: stack de teste separada (`toyotatech-test`) vs. definitiva — *recomendação: separada até estabilizar*
-- [ ] `aws sts get-caller-identity` → `describe-stacks` → `continue-update-rollback` somente se houver stack em `UPDATE_ROLLBACK_FAILED`
-- [ ] `sam build` + `sam deploy` (procedimento em [Backend-Operacao](Backend-Operacao))
-- [ ] Smoke: `SMOKE_API_URL=<ApiUrl> python3 scripts/smoke_429.py 40`
-- [ ] Smoke de ponta a ponta no app: `check-email → register → verify → login → refresh → garage/profile`
+- [x] Lab acessível → credencial nova no Academy
+- [ ] **Decisão**: stack de teste separada (`toyotatech-test`) vs. definitiva — *recomendação: separada até estabilizar*. Não há registro da decisão; a stack `toyotatech` foi criada como definitiva
+- [x] `aws sts get-caller-identity` → `describe-stacks` (sem `continue-update-rollback`; a stack foi `CREATE_COMPLETE` de zero)
+- [x] `sam build` + `sam deploy` (procedimento em [Backend-Operacao](Backend-Operacao))
+- [x] Smoke: `SMOKE_API_URL=<ApiUrl> python3 scripts/smoke_429.py 40` → `{200: 30, 429: 10}`, `retry-after: 1`
+- [~] Smoke de ponta a ponta: `check-email`, `login`, `refresh`, `register` validados ao vivo. **`verify` e `garage`/`profile` não foram** — o app não roda sem navegador
 - [ ] Revalidar domínio Cognito (#284) com lab ativo
-- [ ] Só então decidir destino do card **#260** e fechamento da issue
+- [ ] Decidir destino do card **#260** — segue **In Review**
+
+> A fase continua **aberta** pelos itens acima. Fechá-la depende de #284 e da decisão sobre #260.
 
 ### Fase 4 — Backlog de limpeza
 
@@ -92,20 +97,24 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 2. **#272** / **#273** docs (README raiz, docs do monólito)
 3. Resto do [Backlog de Limpeza](Backlog-Limpeza): #269, #270, #271, #274, #275, #277, #278, #279, #280 (~~#281~~ Done)
 
-Issues de produto, fora da sequência de limpeza: **#261** e **#266** estão em **In Review** (2026-10-06); #262, #263, #264 em Backlog.
+Issues de produto, fora da sequência de limpeza: **#266** em **In Review** (2026-10-07); #262, #263, #264, #289 em Backlog. ~~#261~~ **Done** em 2026-10-07.
 
-Nova issue de produto: **#289** — interceptor de refresh em `apiRequest` (escopo tirado de #266).
+Issues de produto criadas em 2026-10-07, saídas da revisão do #261: **#290** (`is_complete` exige CPF com DV) e **#291** (`$` do regex casa antes de `\n`).
+
+**#288** (Identity Provider Google) está aberta e **sem card** no Project 30. Depende de #284.
 
 ## 3. Regras vigentes
 
 1. Board **Project 30**, campo **Status**: Backlog `f75ad846`, In Progress `47fc9ee4`, In Review `3bebfd87`, Done `98236657`
-2. Mutar card via GraphQL `updateProjectV2ItemFieldValue` (nunca `updateProjectV2Item`)
+2. Mutar card via `gh project item-edit` (nunca `updateProjectV2Item`)
 3. Fechar issue somente após OK do usuário
 4. Card em issue revisada sai de **In Review** só por decisão do usuário
-5. Commit `tipo: mensagem (#issue)`; código sem comentários; `ruff` + `ruff format` + 202 pytest antes de push
-6. Push em `develop` exige check `lint` verde
+5. Commit `tipo: mensagem (#issue)`; código sem comentários; `ruff` + `ruff format` + **208** pytest + **24** jest antes de push
+6. Push em `develop` exige os 4 checks verdes
 7. Instalar dependência nova só com autorização prévia
 8. Ação externa (deploy, escrita em nuvem) só com autorização prévia
+9. **Orçamento de requests no lab**: o limite é apertado e já houve ban 2×. Contar as chamadas antes, sequencial, com intervalo. Não rodar `smoke_429.py` no volume padrão
+10. `sam build` sem pipe mascarando exit code
 
 ## 4. Ambiente
 
@@ -116,7 +125,7 @@ Nova issue de produto: **#289** — interceptor de refresh em `apiRequest` (esco
 | `moto` | não instalado | bloqueia #286 até autorização |
 | Node 24 + 596 deps mobile | ok | `tsc`/`eslint`/`prettier` executam |
 | `flask`, `boto3`, `pytest`, `ruff`, `sam` | ok | backend testável localmente |
-| Credencial AWS | válida no lab | exportar o trio na mesma chamada |
+| Credencial AWS | **não fornecida em 2026-10-07** | nada foi feito na nuvem nesta sessão |
 | Escrita em `~/.aws/credentials` | negada | credencial só via `export` na mesma chamada |
 | Env vars entre chamadas | não persistem | cada chamada AWS reexporta o trio |
 
@@ -130,6 +139,7 @@ python3 -m pytest . -q
 
 cd ../mobile
 npx tsc --noEmit && npx eslint . --max-warnings=0 && npx prettier --check .
+npx jest
 
 # board
 gh project item-list 30 --owner SENAI-TOYOTA --limit 100
@@ -140,10 +150,12 @@ export AWS_ACCESS_KEY_ID=...
 export AWS_SECRET_ACCESS_KEY=...
 export AWS_SESSION_TOKEN=...
 aws sts get-caller-identity
+aws cloudformation describe-stacks --stack-name toyotatech
+aws lambda get-function-concurrency --function-name toyotatech-auth
 
-# smoke (lab ativo)
+# smoke — NÃO usar o volume padrão; o lab tem limite apertado
 cd apps/server
-SMOKE_API_URL=https://<ApiUrl> python3 scripts/smoke_429.py 40
+SMOKE_API_URL=https://<ApiUrl> python3 scripts/smoke_429.py 5
 ```
 
 ## 6. IDs
@@ -165,3 +177,5 @@ SMOKE_API_URL=https://<ApiUrl> python3 scripts/smoke_429.py 40
 | #281 | `PVTI_lADODH2gWs4Bg4CMzg8pkvU` |
 | #287 | `PVTI_lADODH2gWs4Bg4CMzg-A1Hs` |
 | #289 | `PVTI_lADODH2gWs4Bg4CMzg_BDq4` |
+| #290 | `PVTI_lADODH2gWs4Bg4CMzg_QxE8` |
+| #291 | `PVTI_lADODH2gWs4Bg4CMzg_QxGA` |

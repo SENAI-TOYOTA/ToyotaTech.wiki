@@ -2,7 +2,7 @@
 
 Mapeamento read-only do repositório (2026-09-23, `develop @ c30d4f8`). Cada item virou issue + card no **Project 30**.
 
-Status dos cards em **2026-10-06**: **Done** = #268, #276, #281. Os demais seguem em **Backlog**.
+Status dos cards em **2026-10-07**: **Done** = #268, #276, #281. Os demais seguem em **Backlog**. Nenhum item desta lista foi tocado na revisão do #261.
 
 ## Visão geral do repo
 

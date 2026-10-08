@@ -288,6 +288,47 @@ Some-se que `hasCompleteProfile` (`profileValidation.ts:93`) checa **presença**
 
 Impacto baixo, correção ingênua prejudicial — fechada. A correção honesta depende da semântica de imutabilidade, que foi registrada na **#263**.
 
+## Regras que valem para a próxima sessão
+
+### 1. Nunca afirmar estado sem consultar
+
+O erro recorrente desta sessão não foi perda de conhecimento — foi **escrever número a partir de expectativa**. Aconteceu com contagem de cards no board (duas vezes), e com um teste de mutação que "parecia" pegar e não pegava.
+
+Regra: quando for citar contagem, status, SHA ou resultado de teste, **consultar a fonte no mesmo momento** — `gh project item-list`, `describe-stacks`, rodar o teste. Não confiar em memória nem no que "deveria" ser.
+
+Corrigir no board e conferir depois não basta: o certo é conferir **antes de escrever**.
+
+### 2. Documentação de arquitetura não é subproduto do Handoff
+
+10 das 27 divergências encontradas na auditoria estavam em 4 páginas do app mobile, que eu não atualizei quando mudei o código. Duas delas eram graves: uma página descrevia o app **sem interceptor** (que já existia) e outra documentava o throttle como `50/100` quando o deployed é `10/20`.
+
+**Mudança de arquitetura → atualizar a página correspondente no mesmo commit.** O Handoff registra o estado; a página de arquitetura registra o desenho. São coisas diferentes.
+
+### 3. Só o Project 30 entra no escopo
+
+Ver "Escopo do trabalho" acima. O "Board - Legado" está congelado.
+
+### 4. Testar não é opcional
+
+O teste de concorrência do #289 encontrou um bug que 11 testes não pegaram: 4 requests paralelos disparavam 4 renovações, que é a forma do tráfego que tomou ban do lab. Mutação é a prova de que o teste tem conteúdo — mas a primeira versão **não pegava**, porque dependia de corrida de timing.
+
+## #264 — recomendação para quem pegar
+
+Endpoint sem autenticação é o item mais grave da fila. A recomendação, que **ainda não foi implementada**:
+
+**Chave compartilhada em header, validada com comparação em tempo constante.**
+
+| Passo | Quem faz |
+|---|---|
+| Criar o `AWS::SSM::Parameter` tipo `SecureString` | **o usuário**, no terminal dele |
+| Ler o parâmetro, validar o header, IAM, testes | o agente |
+
+O segredo **não deve passar pelo agente**: ele já apareceu no histórico do shell e na transcrição quando foram as credenciais AWS. SSM e não variável de ambiente, porque env var de Lambda é legível por `lambda:GetFunctionConfiguration`.
+
+Por que chave e não JWT de usuário: o único chamador de `/garage/ingest` é o **simulador IoT** (`infra/docker/README.md:20`), não o app — `apps/mobile/services/tracking.ts` só chama `/garage/status`. Exigir JWT de cliente para telemetria de fábrica seria desenhado ao contrário.
+
+Rate limit no ingest fica para depois: o dimensionamento de `common/ratelimit.py` (`CAPACITY 20`, refill 1/s) foi feito para `/auth/*` e pode barrar ingest legítimo da fábrica. Precisa do padrão real de chamadas.
+
 ## Teste de app em navegador — disponível desde 2026-10-08
 
 **Corrige um registro errado.** Até 2026-10-08 esta wiki afirmava "sem navegador/playwright" e "automação de UI descartada". **Era falso.** Havia um Chromium no cache do Playwright o tempo todo, e ele foi usado para validar o #289 de ponta a ponta.

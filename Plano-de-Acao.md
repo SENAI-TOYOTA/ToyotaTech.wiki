@@ -16,7 +16,7 @@ Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o 
 | Credenciais | só via `export` na MESMA chamada (não persistem) |
 | `~/.aws/credentials` | guarda credencial antiga; **escrita negada** no ambiente |
 | Stack `toyotatech` | **`UPDATE_COMPLETE`** — 2 deploys em 2026-10-07, sem rollback |
-| Docker / navegador / `moto` | indisponíveis |
+| Docker / `moto` | indisponíveis | Chromium headless disponível |
 
 ### Cards alterados em 2026-10-07
 
@@ -87,7 +87,7 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 - [x] `aws sts get-caller-identity` → `describe-stacks` (sem `continue-update-rollback`; a stack foi `CREATE_COMPLETE` de zero)
 - [x] `sam build` + `sam deploy` (procedimento em [Backend-Operacao](Backend-Operacao))
 - [x] Smoke: `SMOKE_API_URL=<ApiUrl> python3 scripts/smoke_429.py 40` → `{200: 30, 429: 10}`, `retry-after: 1`
-- [~] Smoke de ponta a ponta: `check-email`, `login`, `refresh`, `register` validados ao vivo. **`verify` e `garage`/`profile` não foram** — o app não roda sem navegador
+- [~] Smoke de ponta a ponta: `check-email`, `login`, `refresh`, `register` validados ao vivo. **`verify` e `garage`/`profile` ainda não** — o app exige navegador, que só ficou disponível em 2026-10-08 (Chromium headless via CDP, ver Handoff)
 - [ ] Revalidar domínio Cognito (#284) com lab ativo
 - [ ] Decidir destino do card **#260** — segue **In Review**
 
@@ -125,7 +125,7 @@ Issues de produto criadas em 2026-10-07, saídas da revisão do #261: **#290** (
 | Recurso | Status | Consequência |
 |---|---|---|
 | Docker | indisponível | `sam local invoke` descartado |
-| Navegador / playwright | indisponível | automação de UI descartada por enquanto |
+| Navegador | Chromium headless via CDP | UI automatizável |
 | `moto` | não instalado | bloqueia #286 até autorização |
 | Node 24 + 596 deps mobile | ok | `tsc`/`eslint`/`prettier` executam |
 | `flask`, `boto3`, `pytest`, `ruff`, `sam` | ok | backend testável localmente |

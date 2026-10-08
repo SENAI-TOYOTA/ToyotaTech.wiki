@@ -19,7 +19,7 @@ Documento de continuidade. Última atualização: **2026-10-07**.
 | Concorrência | auth 4 · garage 2 · profile 2 · tracking 1 = **9 de 10** (verificada após cada deploy) |
 | Throttle da stage | `BurstLimit 10` / `RateLimit 20` |
 | Wiki | `ToyotaTech.wiki.git` |
-| Ambiente | sem Docker, sem navegador/playwright, sem `moto` |
+| Ambiente | sem Docker, sem `moto`. **Tem Chromium headless** — ver "Teste de app em navegador" |
 
 > Os deploys de 2026-10-07 ficaram **dentro do orçamento de requests**: 4 chamadas à API no total, todas em `/auth/register`, sequenciais. Concorrência e throttle reconferidos antes e depois e inalterados.
 
@@ -279,6 +279,45 @@ Some-se que `hasCompleteProfile` (`profileValidation.ts:93`) checa **presença**
 - **CPFs inválidos: 0**
 
 Impacto baixo, correção ingênua prejudicial — fechada. A correção honesta depende da semântica de imutabilidade, que foi registrada na **#263**.
+
+## Teste de app em navegador — disponível desde 2026-10-08
+
+**Corrige um registro errado.** Até 2026-10-08 esta wiki afirmava "sem navegador/playwright" e "automação de UI descartada". **Era falso.** Havia um Chromium no cache do Playwright o tempo todo, e ele foi usado para validar o #289 de ponta a ponta.
+
+### O que existe
+
+| Recurso | Caminho |
+|---|---|
+| Chromium completo | `~/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome` |
+| `chromium_headless_shell` | `~/.cache/ms-playwright/chromium_headless_shell-1234` |
+
+**Playwright não está instalado** — nem em Python nem em Node. E **não precisa**: o binário do Chromium fala **CDP** (Chrome DevTools Protocol), que é WebSocket puro, e o Node 24 já tem `WebSocket` embutido. Sem dependência nova.
+
+### Como usar
+
+```bash
+cd apps/mobile && npx expo start      # Metro em :8081
+```
+
+Depois, num script `.mjs`:
+
+1. `spawn` do binário do Chromium com `--headless=new --remote-debugging-port=9222 --user-data-dir=<dir temporário>`
+2. `fetch("http://127.0.0.1:9222/json/list")` para achar a `page` e o `webSocketDebuggerUrl`
+3. `new WebSocket(url)` e falar CDP: `Page.enable`, `Runtime.enable`, `Page.navigate`, `Runtime.evaluate`
+4. Ler estado com `Runtime.evaluate` + `returnByValue: true` — `localStorage`, `document.body.innerText`
+5. Console do app vem de `Runtime.consoleAPICalled`
+
+### O que isso destrava
+
+O `localStorage` é a sessão na web (`toyotatech.auth.session`). Semear um token e recarregar reproduz **token expirado no meio da sessão** sem esperar 1 hora.
+
+O caso validado no #289: semear `accessToken` inválido com `refreshToken` **válido** e `expiresAt` **no futuro**. O `expiresAt` no futuro é essencial — no passado o cold start renovaria antes de qualquer request e o interceptor não seria exercitado, então o teste passaria sem provar nada.
+
+### Ressalvas
+
+- Não substitui o teste no aparelho. Web não é iOS/Android.
+- Sempre fechar o processo e apagar o `--user-data-dir`; senão sobra perfil.
+- Não faz falta instalar nada, mas o binário é do cache do Playwright — se ele sumir, a capacidade vai com ele.
 
 ## Revisões de card — método
 

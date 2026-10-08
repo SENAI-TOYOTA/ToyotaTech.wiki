@@ -36,7 +36,7 @@ O lab da AWS Academy tem limite rígido e **já aplicou ban 2×** (ver #287). An
 
 | Status | Qtd | Issues |
 |---|---|---|
-| **In Review** | 1 | #266 |
+| **In Review** | 2 | #266, #284 |
 | **Backlog** | 17 | #262, #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #289, #292 |
 | **Done** | 53 | — |
 
@@ -248,7 +248,7 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **#266** é o único card ainda em **In Review**
+1. **#266** e **#284** são os cards ainda em **In Review**
 2. **#289** (interceptor de refresh) — o único item pesado do Backlog
 3. **#263** — recebeu o achado da #290: decidir se o guard de imutabilidade do CPF passa a considerar a validade do CPF armazenado
 4. **#288** — card criada em Backlog (`PVTI_...zg_RI1s`), depende de #284

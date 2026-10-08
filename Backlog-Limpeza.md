@@ -24,7 +24,7 @@ Verificado: `legacy/` e monolito C# **já removidos** (2026-08-26); sem TODO/FIX
 |---|---|---|---|
 | [#268](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/268) **Done** | CI forbid-comments | `backend-lint.yml` faz `grep '#'` e casa `#` em strings (`ratelimit.py` `f"{route}#{ip}"`, `#ttl`; `test_rate_limit.py`) → check vermelho desde #260 | S–M |
 | [#269](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/269) | .gitignore raiz | Falta `.env*`, `coverage/`, `node_modules` raiz (`.venv/` e `.env` já cobertos) | S |
-| [#270](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/270) | Refs quebradas | `api.ts:88` cita `deploy.ps1` deletado; `SAGA.md:58` imagem com path errado | S |
+| [#270](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/270) | Refs quebradas | `api.ts:101` cita `deploy.ps1` deletado; `SAGA.md:58` imagem com path errado | S |
 | [#271](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/271) | infra volumes | Compose ↔ .gitignore divergentes; README com serviços inexistentes; `version: 3.8` | S |
 
 ## P2 — should

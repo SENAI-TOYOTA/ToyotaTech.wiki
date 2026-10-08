@@ -63,7 +63,7 @@ CORS no Lambda é sobrescrito pelo API Gateway. `ExposeHeaders: [Retry-After]` p
 |---|---|---|
 | AuthRateLimitTable | `pk` HASH, TTL `ttl` | Bucket de tokens rate limit (`route#ip`) |
 | ProfilesTable | `userId` | Perfil |
-| GarageTable | `userId` | Veículo/documentos do usuário |
+| GarageTable | `userId` + GSI `chassi-index` | Veículo/documentos do usuário. O índice existe para o ingest localizar por chassi sem varrer a tabela |
 | PurchasesTable | `purchaseId` + 4 GSIs | Pedidos (email, cpf, orderId, userId) |
 | TrackingTable | `vehicleId` + `timestamp` | Eventos IoT de produção |
 

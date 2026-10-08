@@ -11,7 +11,7 @@ ruff format --check apps/server
 python3 -m pytest apps/server -q
 ```
 
-Referência recente (2026-10-06): **ruff clean, 42 arquivos formatados**, **202 passed**.
+Referência recente (2026-10-08): **ruff clean, 42 arquivos formatados**, **216 passed**.
 
 ## Layout
 

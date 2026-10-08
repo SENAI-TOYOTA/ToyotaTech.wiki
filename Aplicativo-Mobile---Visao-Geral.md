@@ -35,6 +35,6 @@ Funcionalidades principais:
 
 Mobile (Expo) → HTTP API (CORS) → 4 Lambdas por domínio → Cognito / DynamoDB via Layer comum.
 
-Tabelas: AuthRateLimitTable (pk + TTL), ProfilesTable (userId), GarageTable (userId), PurchasesTable (purchaseId + GSIs email/cpf/orderId/userId), TrackingTable (vehicleId + timestamp).
+Tabelas: AuthRateLimitTable (pk + TTL), ProfilesTable (userId), GarageTable (userId + GSI chassi-index), PurchasesTable (purchaseId + GSIs email/cpf/orderId/userId), TrackingTable (vehicleId + timestamp).
 
 Backend técnico: [Serverless](Backend-Serverless) · [Rate Limiting](Backend-Rate-Limiting) · [Testes](Backend-Testes) · [Operação](Backend-Operacao)

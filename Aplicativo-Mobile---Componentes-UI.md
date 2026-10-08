@@ -28,6 +28,18 @@
 - Usado em: financing, vehicle-management, profile, profile-setup
 - Arquivo: `components/ui/ScreenSectionHeader.tsx`
 
+### InteractivePressable
+- `Pressable` com feedback de escala no press
+- Usado em: `home.tsx` (cards de destaque)
+- Arquivo: `components/ui/InteractivePressable.tsx`
+
+### VehicleFallback
+- Imagem de fallback quando a foto do veículo não carrega
+- Usado em: `tracking.tsx`
+- Arquivo: `components/ui/VehicleFallback.tsx`
+
+> Os dois acima foram adicionados à lista em 2026-10-08; já existiam no código e estavam faltando aqui.
+
 ## Theme
 
 Arquivo: `theme.ts` (na raiz, antes `constants/theme.ts`)

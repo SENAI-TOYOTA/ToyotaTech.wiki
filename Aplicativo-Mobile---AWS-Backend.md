@@ -49,9 +49,14 @@ Saída `ApiUrl`: `https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix
 |---|---|---|---|
 | AuthRateLimitTable | pk (S) HASH, TTL `ttl` | - | tokens, last_refill — bucket por `METHOD /path#ip` |
 | ProfilesTable | userId (S) HASH | - | fullName, birthDate, cpf, updatedAt (int) |
-| GarageTable | userId (S) HASH | - | order, vehicle, financing, documents, recalls, tracking, trackingUpdatedAt |
+| GarageTable | userId (S) HASH | **chassi-index** (chassi HASH) | order, vehicle, financing, documents, recalls, tracking, trackingUpdatedAt, **chassi (topo)** |
 | PurchasesTable | purchaseId (S) HASH | email-index, cpf-index, orderId-index, userId-index | purchaseId, orderId, userId, chassi, email, cpf |
 | TrackingTable | vehicleId (S) HASH, timestamp (N) RANGE | - | vehicleId, timestamp, receivedAt, payload |
+
+> **`chassi` desnormalizado no topo do item do `GarageTable`** (commit `551b275`, issue #262). O `chassi` vivia em `vehicle.chassi`, e **GSI do DynamoDB não indexa atributo aninhado** — sem um atributo de topo não há índice possível. Por isso os dois caminhos de escrita (`garage/demo.py#build_garage` e `garage/projection.py#project_garage`) gravam `chassi` também na raiz.
+
+Item legado escrito antes da mudança **não tem** o atributo e fica invisível para o ingest até passar por backfill.
+`find_garage_by_chassi` faz **uma query** no índice — antes eram dois `table.scan(...)` de tabela inteira por chamada.
 
 ## Cognito
 

@@ -8,9 +8,9 @@ Documento de continuidade. Última atualização: **2026-10-07**.
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `23ce8c6`, **sincronizado** com `origin/develop` |
-| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `23ce8c6` |
-| Testes locais | **210** pytest · **44** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
+| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `977c395`, **sincronizado** com `origin/develop` |
+| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `977c395` |
+| Testes locais | **216** pytest · **44** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
 | Lab AWS | **ativo** — conta `886885695506`, `us-east-1`, credenciais fornecidas nesta sessão |
 | Credenciais | só via `export` na MESMA chamada (não persistem entre chamadas) |
 | Stack `toyotatech` | **`UPDATE_COMPLETE`** — 2 deploys nesta sessão, ambos sem rollback |
@@ -36,9 +36,9 @@ O lab da AWS Academy tem limite rígido e **já aplicou ban 2×** (ver #287). An
 
 | Status | Qtd | Issues |
 |---|---|---|
-| **In Review** | 2 | #266, #284 |
-| **Backlog** | 17 | #262, #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #289, #292 |
-| **Done** | 53 | — |
+| **In Review** | 1 | #284 |
+| **Backlog** | 16 | #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #289, #292 |
+| **Done** | 55 | — |
 
 Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** após validação explícita.
 
@@ -214,6 +214,32 @@ Corrigido em `23ce8c6`. Sem teste novo, de propósito: a composição da mensage
 
 **Lacuna conhecida:** `useProfileForm.ts:55, 105` também usam `error.message` cru. Sem problema hoje, porque os endpoints de perfil devolvem português. Fica como armadilha.
 
+### #262 fechada, #264 mitigada mas ABERTA
+
+**#262 — dois scans por ingest, um deles código morto.** `find_garage_by_chassi` rodava dois `table.scan(...)` completos. O segundo procurava `chassi` de topo, que **nenhum caminho de escrita grava** — `demo.py:206` grava esse campo num objeto que vai para a `PurchasesTable`. Varria a tabela inteira para não achar nada.
+
+**GSI não indexa atributo aninhado**, e o chassi vivia em `vehicle.chassi`. Correção: gravar `chassi` também no topo nos dois caminhos de escrita (`demo.py`, `projection.py`) e trocar os scans por uma query no `chassi-index`.
+
+O teste de contrato **detectou sozinho** que o backend passou a devolver um campo novo — o `tsc` do contrato quebrou e `types/garage.ts` passou a declarar `chassi?: string`.
+
+O teste que protege a correção afirma que **`scan` não é chamado** — `assert garage_table.scan_calls == []`. Reintroduzir o scan quebra a suíte.
+
+**Backfill foi obrigatório:** o GSI nasce vazio para itens legados. No lab, 1 `UpdateItem`. **Item legado que ninguém tocar continua invisível para o ingest** — o GSI só cobre escritas novas ou itens backfilled.
+
+**Validação ao vivo:** 2 requests em `/garage/ingest` — chassi real → **200**, chassi inexistente → **404**.
+
+**#264 — a mais grave da fila, e continua ABERTA.** `POST /garage/ingest` sem `authenticated_user`, sem authorizer no template, sem rate limit próprio. Qualquer pessoa que saiba um chassi sobrescreve o tracking daquele veículo.
+
+| Vetor | Antes | Agora |
+|---|---|---|
+| Custo por chamada | 2 varreduras completas | 1 query indexada |
+| Detecção de abuso | impossível | log com veículo + IP |
+| **Escrita anônima** | **aberta** | **aberta** |
+
+Entregue em `977c395`: **todo ingest loga a referência do veículo** com `requestId`, `method`, `path`, `sourceIp`, nos casos aceito e recusado. O caso recusado é a assinatura de varredura de chassis — antes invisível. `log_error` foi refatorado sobre `log_event` compartilhado.
+
+**A autenticação ficou em aberto por decisão, não por falta de esforço.** O endpoint parece receber de fonte IoT, e colocar `authenticated_user()` quebra o consumidor real. Falta o usuário definir: (a) chave compartilhada, (b) JWT de usuário, (c) ambos. E o rate limit do ingest espera o número real de chamadas da fábrica.
+
 ### #290 — avaliação de severidade corrigida
 
 A #290 foi aberta como **bug de produção prioritário**: `is_complete` aceita qualquer CPF de 11 dígitos e `garage/resolver.py:98` depende disso. A leitura do caminho completo mostrou que a classificação estava errada.
@@ -248,7 +274,7 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **#266** e **#284** são os cards ainda em **In Review**
+1. **#284** decide o destino — único card ainda em **In Review**, bloqueado pela #288
 2. **#289** (interceptor de refresh) — o único item pesado do Backlog
 3. **#263** — recebeu o achado da #290: decidir se o guard de imutabilidade do CPF passa a considerar a validade do CPF armazenado
 4. **#288** — card criada em Backlog (`PVTI_...zg_RI1s`), depende de #284

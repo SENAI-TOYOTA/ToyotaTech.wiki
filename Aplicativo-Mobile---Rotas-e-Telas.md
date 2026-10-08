@@ -62,7 +62,9 @@ _Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notifi
 - Card veículo
 - Timeline: Início → Pintura → Montagem → Embarque → Trânsito → Entrega
 - Status: completed / current / pending
-- Dados reais via `fetchGarageStatus` GET /garage/status (TrackingFunction mescla GarageTable + TrackingTable). `services/tracking.ts` permanece mock apenas para dev.
+- Dados reais via `tracking.ts#fetchTrackingStatus` — GET /garage/status (TrackingFunction mescla GarageTable + TrackingTable). **Não há mock**: chama a API real.
+
+> Correção 2026-10-08: esta linha citava `fetchGarageStatus`, função que não existe, e afirmava que o tracking "permanece mock apenas para dev". As duas coisas estavam erradas.
 
 ## Telas Fora das Abas
 

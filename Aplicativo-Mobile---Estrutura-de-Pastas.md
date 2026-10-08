@@ -19,7 +19,7 @@ apps/mobile/
 │   └── notifications.tsx
 ├── components/                   # Logo.tsx, ui/Button, TextInput, SocialButton, ScreenSectionHeader
 ├── contexts/AuthContext.tsx      # SecureStore session
-├── services/                     # api.ts (HTTP única), auth, garage, profile, tracking (mock dev)
+├── services/                     # api.ts (HTTP única), auth, garage, profile, tracking, sessionStorage, sessionStore
 ├── types/                        # auth, garage, tracking, profile
 ├── theme.ts
 └── profileValidation.ts
@@ -37,7 +37,7 @@ apps/server/
 │   ├── cognito_users.py
 │   ├── ratelimit.py              # token bucket AuthRateLimitTable
 │   └── ddb.py
-└── legacy/auth_handler.py        # monolito legado (Issue #234)
+                                # (legacy/auth_handler.py removido — #234 fechada)
 
 apps/client/                      # Next.js 15 (web) — fora do escopo desta wiki
 ```

@@ -76,7 +76,7 @@ Eventos úteis: `Rate limit store error.`, `Cognito error.`, `Internal error.` (
 | Em review (#260) | `ExposeHeaders` e 429 validados ao vivo; throttle real é `Burst 10 / Rate 20` |
 | Lab | Ativo em 2026-10-06; credenciais só via `export` na mesma chamada |
 | Decisão | WAF não aplicável a HTTP API no lab (WebACL só aceita REST API) |
-| Legado | `apps/server/legacy/auth_handler.py` (exclusão prevista #234) |
+| ~~Legado~~ | `apps/server/legacy/auth_handler.py` **removido** — #234 fechada |
 | Pendente | #289 — interceptor de refresh em `apiRequest` |
 
 ## Board (Project 30)

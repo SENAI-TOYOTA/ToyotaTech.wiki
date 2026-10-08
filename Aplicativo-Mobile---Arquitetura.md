@@ -42,7 +42,7 @@ API Gateway roteia por path/método. Cada Lambda resolve via `ROUTES` e retorna 
 | Camada | Responsabilidade |
 |---|---|
 | App | Interface, navegação, estados, chamadas de serviço |
-| Services | `services/api.ts` única camada HTTP (timeout 15s, ApiError), `auth.ts`, `garage.ts`, `profile.ts` |
+| Services | `services/api.ts` única camada HTTP (timeout 15s, ApiError + renovação transparente), `auth.ts`, `garage.ts`, `profile.ts`, `tracking.ts`, e a sessão em `sessionStorage.ts` / `sessionStore.ts` |
 | Context | `AuthContext.tsx` estado global, SecureStore, refresh automático |
 | HTTP API | Roteamento, CORS, throttle stage; sem authorizer Lambda (token validado nas Lambdas) |
 | Lambdas | Lógica de domínio isolada, sem import cross-service, tratamento único ApiError |
@@ -55,4 +55,4 @@ API Gateway roteia por path/método. Cada Lambda resolve via `ROUTES` e retorna 
 - Nenhum import entre `services/*`. Código compartilhado apenas via `layers/common`.
 - Regra de negócio nos `flows.py`; helpers genéricos no layer.
 - Rate limit e mapeamento 429 documentados em [Rate Limiting](Backend-Rate-Limiting).
-- `legacy/auth_handler.py` mantido como referência até migração completa (Issue #234).
+- ~~`legacy/auth_handler.py`~~ — **removido**. A issue #234 está fechada e o arquivo não existe mais no repo.

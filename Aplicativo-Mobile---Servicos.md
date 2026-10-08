@@ -30,7 +30,6 @@ Todas sujeitas a rate limit por IP+rota (ver [Rate Limiting](Backend-Rate-Limiti
 | Função | Endpoint | Método | Lambda |
 |---|---|---|---|
 | `fetchGarageCurrent(token)` | /garage/current | GET | GarageFunction |
-| `fetchGarageStatus(token)` | /garage/status | GET | TrackingFunction |
 | `resolveGarage(token)` | /garage/resolve | POST | GarageFunction |
 | `linkGaragePurchase(token, ...)` | /garage/link | POST | GarageFunction |
 
@@ -41,7 +40,20 @@ Todas sujeitas a rate limit por IP+rota (ver [Rate Limiting](Backend-Rate-Limiti
 | `fetchProfile(token)` | /profile | GET | ProfileFunction |
 | `updateProfile(token, payload)` | /profile | PUT | ProfileFunction |
 
-## tracking.ts - Tracking Mockado (dev apenas)
+## tracking.ts - Status do veículo
 
-- `fetchTrackingStatus` — delay 1s, steps estáticos
-- Produção: `garage.ts#fetchGarageStatus` (GET /garage/status)
+- `fetchTrackingStatus(token)` — **GET /garage/status** (TrackingFunction). Chama a API real; não há mock.
+
+> Correção 2026-10-08: esta seção dizia "Mockado (dev apenas)" e apontava para `garage.ts#fetchGarageStatus`. **Nenhuma das duas afirmações era verdadeira** — `fetchGarageStatus` não existe em lugar nenhum do código, e `tracking.ts` faz `apiRequest("/garage/status")`.
+
+## sessionStorage.ts / sessionStore.ts — Persistência da sessão
+
+| Arquivo | Papel |
+|---|---|
+| `services/sessionStorage.ts` | lê e grava no SecureStore (`toyotatech.auth.session`), com guarda de disponibilidade |
+| `services/sessionStore.ts` | sessão em **memória pura**: sessão atual, subscribers, lock de renovação |
+| `services/sessionStorage.types.ts` | `StoredSession` — tipo separado para o store não importar módulo nativo |
+
+`api.ts` importa **só** o `sessionStore`, que não tem import de storage nem de React. Por isso a camada HTTP é testável sem mock de módulo nativo, e o `AuthContext` fica responsável por `renew` e `drop`.
+
+Detalhes do fluxo: [Autenticação](Aplicativo-Mobile---Autenticacao)

@@ -76,4 +76,4 @@ Saída `ApiUrl`: `https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix
 
 ## Legado
 
-`apps/server/legacy/auth_handler.py` (monolito 2135 linhas) preservado como referência. Exclusão prevista Issue #234 após validação SAM.
+~~`apps/server/legacy/auth_handler.py`~~ — **removido** (issue #234 fechada). O monolito C# e esse handler Python não existem mais no repo.

@@ -8,9 +8,9 @@ Documento de continuidade. Última atualização: **2026-10-07**.
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `977c395`, **sincronizado** com `origin/develop` |
-| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `977c395` |
-| Testes locais | **216** pytest · **44** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
+| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `10ca54d`, **sincronizado** com `origin/develop` |
+| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `10ca54d` |
+| Testes locais | **216** pytest · **56** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
 | Lab AWS | **ativo** — conta `886885695506`, `us-east-1`, credenciais fornecidas nesta sessão |
 | Credenciais | só via `export` na MESMA chamada (não persistem entre chamadas) |
 | Stack `toyotatech` | **`UPDATE_COMPLETE`** — 2 deploys nesta sessão, ambos sem rollback |
@@ -37,8 +37,8 @@ O lab da AWS Academy tem limite rígido e **já aplicou ban 2×** (ver #287). An
 | Status | Qtd | Issues |
 |---|---|---|
 | **In Review** | 1 | #284 |
-| **Backlog** | 16 | #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #289, #292 |
-| **Done** | 55 | — |
+| **Backlog** | 15 | #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #292 |
+| **Done** | 56 | — |
 
 Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** após validação explícita.
 
@@ -143,7 +143,7 @@ A persistência saiu do `AuthContext` para `services/sessionStorage.ts`, o que e
 
 **Testes não verificados como vazios:** mutei o código duas vezes — `isSessionExpired` sempre `false` quebrou 2 testes, remover a checagem de disponibilidade quebrou 1.
 
-**A #266 segue In Review.** O código e os testes estão verificados, mas **o app não foi exercitado** — não há navegador nem emulador no ambiente. Fechar exige aceitar essa lacuna por escrito.
+**A #266 foi fechada em 2026-10-07.** O código e os testes estão verificados, mas **o app não foi exercitado** — não há navegador nem emulador no ambiente. Fechar exige aceitar essa lacuna por escrito.
 
 **Erro próprio, corrigido:** o `64539f1` removeu o `.strip()` partindo da premissa de que espaço em senha é legítimo. A premissa é falsa para o Cognito. O servidor passava a validar a senha e o Cognito recusava com mensagem opaca — a divergência com o mobile só mudou de camada. O `132a56a` troca normalização por **rejeição explícita** nos dois lados, com mensagem que nomeia o problema. Espaço interno segue passando intacto.
 
@@ -213,6 +213,26 @@ Corrigido em `23ce8c6`. Sem teste novo, de propósito: a composição da mensage
 **Retry automático em 429 não foi implementado, de propósito.** Amplifica carga — foi o que tomou ban do lab na #287.
 
 **Lacuna conhecida:** `useProfileForm.ts:55, 105` também usam `error.message` cru. Sem problema hoje, porque os endpoints de perfil devolvem português. Fica como armadilha.
+
+### #289 fechada — interceptor de refresh
+
+Token expirado no meio da sessão não derruba mais o usuário. A renovação acontece dentro de `apiRequest`: 401 numa requisição **que levou token** é repetida **uma vez** com token novo.
+
+**Guard por token, não por lista de paths.** Só renova se a requisição levou token — mais simples e indestrutível por rota nova. E o request de refresh vai sem token, então **não pode recursar**: o risco de loop da issue fica resolvido por construção, sem flag.
+
+**A store ficou separada da persistência.** Na primeira versão `api.ts` passou a importar `expo-secure-store` — a camada HTTP amarrada ao storage nativo, e nenhum teste rodava sem mock. `sessionStore.ts` agora é memória pura: sessão, subscribers e lock. O `AuthContext` registra `renew` e `drop`. `StoredSession` foi para `sessionStorage.types.ts` só para o store não puxar o módulo nativo por causa de um tipo.
+
+**O teste de concorrência encontrou um bug real.** 4 requests paralelos disparavam **4** renovações: o lock só coalesce renovações simultâneas — quando a primeira termina e libera, os requests em voo renovam de novo. É a forma do tráfego que tomou ban do lab (#287). A correção é comparar o token: só renova se a sessão ainda carrega o token com que a requisição foi enviada; se já mudou, repete com o atual.
+
+**Mutação como prova:** remover a comparação de token faz o teste falhar. Limpar sessão em qualquer falha do refresh falha 3 testes (timeout, 5xx, rede).
+
+**Mudança de comportamento:** timeout, 5xx e rede **não deslogam mais**. Antes deslogavam. É o risco #7 da issue, e é o certo — mas uma falha de rede agora só faz a requisição falhar.
+
+**12 testes novos**, um por risco da issue. **56 jest** no total. Sem deploy, sem request.
+
+**Config:** `package.json` ganhou `moduleNameMapper` para o alias `@/`. Era dívida anterior — só apareceria no primeiro teste que tocasse código do app.
+
+**Lacuna:** o app não foi exercitado. A fiação com React não tem verificação automatizada; o garantido é a lógica dos módulos puros.
 
 ### #262 fechada, #264 mitigada mas ABERTA
 

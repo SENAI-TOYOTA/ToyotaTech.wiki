@@ -8,9 +8,9 @@ Documento de continuidade. Última atualização: **2026-10-07**.
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `132a56a`, **sincronizado** com `origin/develop` |
-| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `132a56a` |
-| Testes locais | **210** pytest · **28** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
+| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `524d34a`, **sincronizado** com `origin/develop` |
+| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `524d34a` |
+| Testes locais | **210** pytest · **44** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
 | Lab AWS | **ativo** — conta `886885695506`, `us-east-1`, credenciais fornecidas nesta sessão |
 | Credenciais | só via `export` na MESMA chamada (não persistem entre chamadas) |
 | Stack `toyotatech` | **`UPDATE_COMPLETE`** — 2 deploys nesta sessão, ambos sem rollback |
@@ -36,13 +36,13 @@ O lab da AWS Academy tem limite rígido e **já aplicou ban 2×** (ver #287). An
 
 | Status | Qtd | Issues |
 |---|---|---|
-| **In Review** | 5 | #260, #266, #282, #283, #284 |
-| **Backlog** | 17 | #262, #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #289, #290, #291 |
-| **Done** | 48 | — |
+| **In Review** | 4 | #266, #282, #283, #284 |
+| **Backlog** | 18 | #262, #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #289, #290, #292 |
+| **Done** | 50 | — |
 
 Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** após validação explícita.
 
-> **#288** (provisionar Identity Provider Google no Cognito) está **aberta e sem card** no Project 30. Depende de #284. Pendente de decisão sobre criar o card.
+> **#288** (Identity Provider Google) tem **card em Backlog** (`PVTI_...zg_RI1s`). Depende de #284.
 
 ## Issues fechadas
 
@@ -67,11 +67,13 @@ Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** ap�
 | # | Título | Card |
 |---|---|---|
 | **#290** | `is_complete` exige CPF com DV válido antes de liberar garage | Backlog |
-| **#291** | `$` do `PASSWORD_PATTERN` casa antes de quebra de linha final | Backlog |
+| **#291** | `$` do `PASSWORD_PATTERN` casa antes de quebra de linha final | **Done** (neutralizado pelo `132a56a`) |
+| **#292** | Fallback de sessão quando o SecureStore falha | Backlog |
 
 ## Entregas desta sessão (commits)
 
 ```
+524d34a fix: use the stored expiry before spending a request on a dead access token (#266)
 132a56a fix: reject passwords with edge whitespace instead of normalizing them (#261)
 64539f1 fix: keep password validation aligned with what cognito stores (#261)
 ```
@@ -131,6 +133,18 @@ O código do card já estava mergeado. A revisão do fonte encontrou 5 desvios; 
 | 3 | `"P@ssw0rd2026"` | **201** | controle: register íntegro, mesmo padrão de e-mail |
 | 4 | `"Abc1234 "` | 400 `A senha não pode começar ou terminar com espaço.` | correção do `132a56a` no ar |
 
+### Revisão do #266
+
+`expiresAt` era gravado, validado no parse e propagado no refresh — e **nunca comparado com o relógio**. Cada cold start com access token expirado chamava `/me` com token morto, comia o 401 e só então renovava: 2 requests onde 1 basta, com o primeiro garantidamente perdido. É a forma do tráfego que o lab já baniu uma vez (#287).
+
+Falhas de SecureStore eram os únicos caminhos silenciosos do contexto. Quando o storage falha a sessão não é gravada e o próximo lançamento desloga o usuário, sem tela e sem log. Agora logam em `__DEV__` com mensagens distintas. **Evitar o logout exigiria storage de fallback — decisão de produto, virou #292.**
+
+A persistência saiu do `AuthContext` para `services/sessionStorage.ts`, o que eliminou três guardas duplicadas e permitiu cobertura: sem `@testing-library` nem `react-test-renderer` no projeto, e sem instalar dependência, só havia caminho testando a lógica fora do React. Foi necessário um `jest.setup.ts` porque `__DEV__` é global do bundler e não existe sob jest.
+
+**Testes não verificados como vazios:** mutei o código duas vezes — `isSessionExpired` sempre `false` quebrou 2 testes, remover a checagem de disponibilidade quebrou 1.
+
+**A #266 segue In Review.** O código e os testes estão verificados, mas **o app não foi exercitado** — não há navegador nem emulador no ambiente. Fechar exige aceitar essa lacuna por escrito.
+
 **Erro próprio, corrigido:** o `64539f1` removeu o `.strip()` partindo da premissa de que espaço em senha é legítimo. A premissa é falsa para o Cognito. O servidor passava a validar a senha e o Cognito recusava com mensagem opaca — a divergência com o mobile só mudou de camada. O `132a56a` troca normalização por **rejeição explícita** nos dois lados, com mensagem que nomeia o problema. Espaço interno segue passando intacto.
 
 Pendência menor: usuário de teste `qa261c@example.com` ficou criado e não confirmado no pool do lab. Sem efeito.
@@ -161,6 +175,7 @@ Pendência menor: usuário de teste `qa261c@example.com` ficou criado e não con
 | #289 | `PVTI_lADODH2gWs4Bg4CMzg_BDq4` |
 | #290 | `PVTI_lADODH2gWs4Bg4CMzg_QxE8` |
 | #291 | `PVTI_lADODH2gWs4Bg4CMzg_QxGA` |
+| #292 | `PVTI_lADODH2gWs4Bg4CMzg_RSUE` |
 
 ## Comandos da próxima sessão
 ```bash
@@ -182,11 +197,24 @@ aws sts get-caller-identity
 aws cloudformation describe-stacks --stack-name toyotatech
 ```
 
+## Revisões de card — método
+
+Duas revisões feitas pelo mesmo caminho, com resultado diferente:
+
+1. Ler o código já mergeado e procurar desvios entre o que a issue afirma e o que o código faz
+2. Separar o que é defeito real do que é cobertura ou dívida
+3. Teste local antes de qualquer push — os 7 gates
+4. Validação ao vivo com **orçamento de requests declarado antes**
+
+O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenhum teste local pegaria: eu tinha removido um `.strip()` partindo da premissa de que espaço em senha é legítimo, e o Cognito recusa senha com espaço nas pontas. Sem a chamada real, eu teria fechado o card com um defeito no ar.
+
+Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
+
 ## Próximos passos
-1. Revisão dos 5 cards em **In Review** (#260, #266, #282, #283, #284)
+1. Revisão dos 4 cards em **In Review** (#266, #282, #283, #284)
 2. **#289** (interceptor de refresh) — o único item pesado do Backlog
-3. **#290** e **#291** — os dois achados da revisão do #261
-4. **#288** — sem card no board; criar card ou fechar a issue
+3. **#290** — `is_complete` aceita CPF sem DV. **Bug real em produção**: `garage/resolver.py:98` depende dele. Antes de codar, resolver o que acontece com perfil já gravado com CPF inválido
+4. **#288** — card criada em Backlog (`PVTI_...zg_RI1s`), depende de #284
 5. Deploy do `64539f1` quando o lab liberar, para validar as correções de senha ao vivo
 6. Backlog de limpeza: [Backlog de Limpeza](Backlog-Limpeza)
 

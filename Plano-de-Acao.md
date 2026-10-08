@@ -1,6 +1,6 @@
 # Plano de Ação
 
-Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-07** (base `develop @ 132a56a`).
+Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-07** (base `develop @ 524d34a`).
 
 Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff).
 
@@ -8,10 +8,10 @@ Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o 
 
 | Item | Estado |
 |---|---|
-| `develop` | `132a56a`, sincronizado, árvore limpa |
-| CI | 4 workflows **success** em `132a56a` |
+| `develop` | `524d34a`, sincronizado, árvore limpa |
+| CI | 4 workflows **success** em `524d34a` |
 | Qualidade backend | `ruff check` ✓ · `ruff format --check` (42) ✓ · detector comments ✓ · **210 pytest** ✓ |
-| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **28 jest** ✓ |
+| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **44 jest** ✓ |
 | Lab AWS | **ativo** — conta `886885695506`, `us-east-1` |
 | Credenciais | só via `export` na MESMA chamada (não persistem) |
 | `~/.aws/credentials` | guarda credencial antiga; **escrita negada** no ambiente |
@@ -103,7 +103,9 @@ Issues de produto, fora da sequência de limpeza: **#266** em **In Review** (202
 
 Issues de produto criadas em 2026-10-07, saídas da revisão do #261: **#290** (`is_complete` exige CPF com DV) e **#291** (`$` do regex casa antes de `\n`).
 
-**#288** (Identity Provider Google) está aberta e **sem card** no Project 30. Depende de #284.
+**#288** (Identity Provider Google) tem card em Backlog. Depende de #284.
+
+**#292** — fallback de sessão quando o SecureStore falha (logout silencioso). Saída da revisão do #266. Decisão de produto.
 
 ## 3. Regras vigentes
 
@@ -111,7 +113,7 @@ Issues de produto criadas em 2026-10-07, saídas da revisão do #261: **#290** (
 2. Mutar card via `gh project item-edit` (nunca `updateProjectV2Item`)
 3. Fechar issue somente após OK do usuário
 4. Card em issue revisada sai de **In Review** só por decisão do usuário
-5. Commit `tipo: mensagem (#issue)`; código sem comentários; `ruff` + `ruff format` + **210** pytest + **28** jest antes de push
+5. Commit `tipo: mensagem (#issue)`; código sem comentários; `ruff` + `ruff format` + **210** pytest + **44** jest antes de push
 6. Push em `develop` exige os 4 checks verdes
 7. Instalar dependência nova só com autorização prévia
 8. Ação externa (deploy, escrita em nuvem) só com autorização prévia

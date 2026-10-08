@@ -8,8 +8,8 @@ Documento de continuidade. Última atualização: **2026-10-07**.
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `524d34a`, **sincronizado** com `origin/develop` |
-| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `524d34a` |
+| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `23ce8c6`, **sincronizado** com `origin/develop` |
+| CI | 4 workflows **success** (`backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`); última run em `23ce8c6` |
 | Testes locais | **210** pytest · **44** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
 | Lab AWS | **ativo** — conta `886885695506`, `us-east-1`, credenciais fornecidas nesta sessão |
 | Credenciais | só via `export` na MESMA chamada (não persistem entre chamadas) |
@@ -36,9 +36,9 @@ O lab da AWS Academy tem limite rígido e **já aplicou ban 2×** (ver #287). An
 
 | Status | Qtd | Issues |
 |---|---|---|
-| **In Review** | 4 | #266, #282, #283, #284 |
+| **In Review** | 1 | #266 |
 | **Backlog** | 17 | #262, #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #289, #292 |
-| **Done** | 51 | — |
+| **Done** | 53 | — |
 
 Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** após validação explícita.
 
@@ -197,6 +197,23 @@ aws sts get-caller-identity
 aws cloudformation describe-stacks --stack-name toyotatech
 ```
 
+### #282 e #283 — fechadas sem e com uma linha
+
+A evidência das duas issues era de `develop @ eb80670`, de setembro. O código já tinha quase tudo entregue, e os `grep` que as justificavam ("zero resultados para 429", "zero para 409") não valiam mais.
+
+**#283 — nada a fazer.** `ApiError.code` existe, `login.tsx:56` trata o 409 federado com UI dedicada, e `(auth)/index.tsx:117` consome o `isFederated` do check-email. Fechada sem alteração de código.
+
+**#282 — faltava uma linha.** `profile-setup.tsx` era a única tela do caminho 429 que usava `error.message` cru em vez de `apiErrorMessage`. Duas consequências:
+
+- `/auth/set-password` devolve 429 com `retryAfter: 60` (`flows.py:342-347`) e a tela mostrava só "Muitas requisições." — exatamente o sintoma da issue. Nas outras quatro telas funcionava.
+- `flows.py:340` repassa o texto cru do Cognito em `InvalidPasswordException`; sem `translateServerMessage`, o usuário via inglês nesta tela.
+
+Corrigido em `23ce8c6`. Sem teste novo, de propósito: a composição da mensagem está em `apiErrorMessage`, já coberto. Testar a tela exigiria `@testing-library/react-native`, que o projeto não tem.
+
+**Retry automático em 429 não foi implementado, de propósito.** Amplifica carga — foi o que tomou ban do lab na #287.
+
+**Lacuna conhecida:** `useProfileForm.ts:55, 105` também usam `error.message` cru. Sem problema hoje, porque os endpoints de perfil devolvem português. Fica como armadilha.
+
 ### #290 — avaliação de severidade corrigida
 
 A #290 foi aberta como **bug de produção prioritário**: `is_complete` aceita qualquer CPF de 11 dígitos e `garage/resolver.py:98` depende disso. A leitura do caminho completo mostrou que a classificação estava errada.
@@ -231,7 +248,7 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. Revisão dos 4 cards em **In Review** (#266, #282, #283, #284)
+1. **#266** é o único card ainda em **In Review**
 2. **#289** (interceptor de refresh) — o único item pesado do Backlog
 3. **#263** — recebeu o achado da #290: decidir se o guard de imutabilidade do CPF passa a considerar a validade do CPF armazenado
 4. **#288** — card criada em Backlog (`PVTI_...zg_RI1s`), depende de #284

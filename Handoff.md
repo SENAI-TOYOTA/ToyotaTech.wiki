@@ -1,6 +1,6 @@
 # Handoff de Sessão
 
-Documento de continuidade. Última atualização: **2026-10-07**.
+Documento de continuidade. Última atualização: **2026-10-08**.
 
 > O roteiro de trabalho está em **[Plano de Ação](Plano-de-Acao)**. Esta página guarda o estado.
 
@@ -32,7 +32,15 @@ O lab da AWS Academy tem limite rígido e **já aplicou ban 2×** (ver #287). An
 3. **Orçamento de requests.** Se a validação exigir rede, contar as chamadas antes. Sequencial e com intervalo; 4 requests é o orçamento padrão para um smoke.
 4. **Antes de qualquer deploy:** `describe-stacks` (checar `UPDATE_ROLLBACK_FAILED`), `sam build` sem pipe mascarando exit code.
 
-## Board Project 30 (2026-10-07)
+## Escopo do trabalho — somente o Board 30
+
+**Existe um segundo board na org, "Board - Legado" (project 6). Ele não faz parte do escopo e não deve ser auditado, corrigido ou reportado.** Está congelado por decisão do usuário.
+
+O escopo corrente é **exclusivamente o Project 30**. As 92 issues abertas que têm card só no legado estão lá por escolha, não por esquecimento.
+
+Regra: contagens de "issues abertas", auditorias de card e verificação de alinhamento usam **só o Project 30**.
+
+## Board Project 30 (2026-10-08)
 
 | Status | Qtd | Issues |
 |---|---|---|

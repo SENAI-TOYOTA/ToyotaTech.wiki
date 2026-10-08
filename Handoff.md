@@ -37,8 +37,8 @@ O lab da AWS Academy tem limite rígido e **já aplicou ban 2×** (ver #287). An
 | Status | Qtd | Issues |
 |---|---|---|
 | **In Review** | 4 | #266, #282, #283, #284 |
-| **Backlog** | 18 | #262, #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #289, #290, #292 |
-| **Done** | 50 | — |
+| **Backlog** | 17 | #262, #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #289, #292 |
+| **Done** | 51 | — |
 
 Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** após validação explícita.
 
@@ -66,7 +66,7 @@ Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** ap�
 ### Issues criadas em 2026-10-07
 | # | Título | Card |
 |---|---|---|
-| **#290** | `is_complete` exige CPF com DV válido antes de liberar garage | Backlog |
+| **#290** | `is_complete` exige CPF com DV válido | **Done** (impacto baixo, ver análise) |
 | **#291** | `$` do `PASSWORD_PATTERN` casa antes de quebra de linha final | **Done** (neutralizado pelo `132a56a`) |
 | **#292** | Fallback de sessão quando o SecureStore falha | Backlog |
 
@@ -197,6 +197,26 @@ aws sts get-caller-identity
 aws cloudformation describe-stacks --stack-name toyotatech
 ```
 
+### #290 — avaliação de severidade corrigida
+
+A #290 foi aberta como **bug de produção prioritário**: `is_complete` aceita qualquer CPF de 11 dígitos e `garage/resolver.py:98` depende disso. A leitura do caminho completo mostrou que a classificação estava errada.
+
+**O CPF armazenado é imutável de forma absoluta.** `profile/flows.py:84` faz `"cpf": existing_cpf or updates.get("cpf", "")` — o existente sempre vence, e o guard em `:75-79` devolve 409 quando são diferentes. Não há reparo possível pela API.
+
+Então **endurecer o `is_complete` prenderia o usuário**: o backend passaria a devolver 409 `PROFILE_INCOMPLETE`, o mobile mandaria para `/profile-setup` (`_layout.tsx:42`), e o usuário que digitasse um CPF **válido** levaria 409 "CPF não pode ser alterado". O campo que deveria corrigir o problema é o que recusa a correção.
+
+Some-se que `hasCompleteProfile` (`profileValidation.ts:93`) checa **presença**, não validade — então backend e mobile já discordam, e endurecer só o backend produz erro sem rota.
+
+**O comportamento leniente atual é benigno:** com CPF inválido, `find_all_by_cpf` não acha compra real e o fluxo gera garage demo. O usuário vê um garage demo em vez de um erro pedindo correção. Sem vazamento, sem acesso indevido.
+
+**Verificação no lab** (leitura direta no DynamoDB, sem passar por Lambda nem pelo throttle):
+
+- `ProfilesTable`: 1 perfil, CPF `41421269899`, DV **válido**
+- `PurchasesTable`: 1 compra `demo-56606`, `matchSource: generated_demo`
+- **CPFs inválidos: 0**
+
+Impacto baixo, correção ingênua prejudicial — fechada. A correção honesta depende da semântica de imutabilidade, que foi registrada na **#263**.
+
 ## Revisões de card — método
 
 Duas revisões feitas pelo mesmo caminho, com resultado diferente:
@@ -213,7 +233,7 @@ Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, p
 ## Próximos passos
 1. Revisão dos 4 cards em **In Review** (#266, #282, #283, #284)
 2. **#289** (interceptor de refresh) — o único item pesado do Backlog
-3. **#290** — `is_complete` aceita CPF sem DV. **Bug real em produção**: `garage/resolver.py:98` depende dele. Antes de codar, resolver o que acontece com perfil já gravado com CPF inválido
+3. **#263** — recebeu o achado da #290: decidir se o guard de imutabilidade do CPF passa a considerar a validade do CPF armazenado
 4. **#288** — card criada em Backlog (`PVTI_...zg_RI1s`), depende de #284
 5. Deploy do `64539f1` quando o lab liberar, para validar as correções de senha ao vivo
 6. Backlog de limpeza: [Backlog de Limpeza](Backlog-Limpeza)

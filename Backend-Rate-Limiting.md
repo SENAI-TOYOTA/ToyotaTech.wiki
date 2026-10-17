@@ -57,25 +57,58 @@ OPTIONS e PreSignUp não passam pelo bucket.
 
 **Não vale para:** `/me`, `/profile`, `/garage/*`. Essas rotas só têm o throttle da stage.
 
-## Lacuna conhecida — `POST /garage/ingest` sem proteção
+## `POST /garage/ingest` — chave compartilhada
 
 Issue [#264](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/264). Registrado aqui porque esta página é a referência de segurança do backend.
 
-A rota `POST /garage/ingest` (`TrackingFunction`) acumula três ausências:
+**A escrita anônima está fechada no código** (`9c8a26d`, CI 4/4 verde). O deployed ainda não recebeu o commit — ver [Handoff](Handoff).
+
+A rota `POST /garage/ingest` (`TrackingFunction`) **não** usa JWT de usuário, por desenho. O único chamador é o simulador IoT (`infra/docker/simulador/simulador.py`), não o app — `apps/mobile/services/tracking.ts` só chama `/garage/status`. Exigir token de cliente para telemetria de fábrica é desenhado ao contrário.
 
 | | `ingest` | demais rotas |
 |---|---|---|
-| `authenticated_user()` | **não** | sim |
-| authorizer JWT no template | **não** | — |
+| `authenticated_user()` | **não** (por desenho) | sim |
+| chave no header `X-Ingest-Key` | **sim** | — |
+| authorizer JWT no template | **não** (por desenho) | — |
 | token bucket | **não** | `/auth/*` tem |
 
-Ou seja: **quem souber um chassi consegue sobrescrever o tracking daquele veículo**, e a chamada não passa por nenhum limite próprio além do `Burst 10 / Rate 20` da stage.
+### Onde a chave mora
 
-Mitigações já aplicadas:
-- **Custo:** o `find_garage_by_chassi` não varre mais a tabela. Era dois `table.scan(...)` completos por chamada, hoje é uma query no `chassi-index` (issue #262). O custo por request caiu ordens de grandeza.
-- **Visibilidade:** todo ingest loga a referência do veículo com `requestId`/`method`/`path`/`sourceIp`, nos casos aceito e recusado. O caso recusado é a assinatura de varredura de chassis válidos (commit `977c395`).
+O valor vive em SSM `SecureString` (`/toyotatech/garage/ingest/key`) e é lido por `common/ingest_key.py` com `hmac.compare_digest`, em cache por execução (1 leitura de SSM por cold start).
 
-**O que continua aberto:** a escrita anônima. Exige decidir **quem tem permissão para ingerir** — o endpoint tem cara de fonte IoT, então exigir JWT de usuário quebraria o consumidor real. Rate limit próprio também continua pendente, porque o dimensionamento do bucket (`CAPACITY 20`, refill 1/s) foi feito para `/auth/*` e pode barrar ingest legítimo da fábrica.
+**Só o nome do parâmetro vai para variável de ambiente** (`INGEST_KEY_PARAMETER_NAME`), nunca o valor — env var de Lambda é legível por `lambda:GetFunctionConfiguration`.
+
+O nome não está em `_validate_config()`, que roda para a função inteira: um erro de configuração da fábrica derrubaria `/garage/status`, o caminho do cliente, que nada tem com isso.
+
+### Falha fechada
+
+| Situação | Resultado |
+|---|---|
+| header ausente | 401 |
+| header errado | 401 |
+| `INGEST_KEY_PARAMETER_NAME` vazio | 500 `Parâmetro da chave de ingest não configurado.` |
+| valor vazio no SSM | 500 `Chave de ingest vazia no SSM.` |
+| SSM sem permissão / `ParameterNotFound` | 500 `Chave de ingest indisponível no SSM.` |
+
+O ingest nunca segue sem chave. Os testes verificam que `put_item` não acontece em nenhum desses casos, não só o status.
+
+### Caminho de invocação direta IoT — removido
+
+O handler aceitava evento sem `requestContext` e gravava direto, sem passar pela rota. O template **não declara trigger IoT**, então esse caminho só era alcançável por `lambda:InvokeFunction` — que já é uma fronteira de confiança IAM — e mantê-lo dava um segundo caminho a proteger. Removidos `extract_iot_tracking_payload` e `TRACKING_FIELDS` com ele. `coerce_iot_tracking_payload` continua, porque `/garage/ingest` usa o mesmo normalizador.
+
+### O simulador precisa da chave
+
+`INGEST_KEY` no `docker-compose.yml`, no mesmo formato do `INGEST_URL`. Sem ela o simulador não envia nada e avisa no log — enviar sem chave só produziria 401, engolido pelo `except` do `enviar_ingestao`.
+
+### Continue aberto
+
+**Rate limit próprio no ingest.** O bucket é opt-in por variável de ambiente e chaveado por `route#ip` (`common/ratelimit.py`), então a fábrica inteira cairia num balde só. O dimensionamento atual (`CAPACITY 20`, refill 1/s) foi feito para `/auth/*` e pode barrar ingest legítimo. Precisa do padrão real de chamadas da fábrica.
+
+**A permissão de SSM do `LabRole` não foi verificada.** O papel é do lab, suas políticas não são legíveis pelo usuário do Academy (`Pvoclabs1` nega `iam:GetPolicyVersion`) e `simulate-principal-policy` não está disponível. Se faltar `ssm:GetParameter`, o primeiro request dá 500 com a mensagem dizendo isso — falha fechada, mas o ingest fica fora até ser concedido.
+
+### Correção de redação
+
+A issue diz que quem sabe um chassi "sobrescreve o tracking". O ingest não sobrescreve nada: `save_event` só faz `put_item` numa tabela append-only. Quem sobrescreve é a **leitura** — `/garage/status` sobrepõe o evento mais recente ao `garage.tracking` quando `receivedAt >= trackingUpdatedAt`. O dano é observável e real; o mecanismo está na projeção, não na escrita.
 
 ## Smoke (produção, conta Academy)
 

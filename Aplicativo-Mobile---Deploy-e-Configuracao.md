@@ -45,7 +45,9 @@ sam deploy \
   --resolve-s3
 ```
 
-Recursos: 4 Lambdas + CommonLayer, HTTP API (16 rotas, throttle 50/100, CORS ExposeHeaders Retry-After), **5 DynamoDB** (inclui AuthRateLimitTable), Cognito + PreSignUp.
+Recursos: 4 Lambdas + CommonLayer, HTTP API (16 rotas, throttle 10/20, CORS ExposeHeaders Retry-After), **5 DynamoDB** (inclui AuthRateLimitTable), Cognito + PreSignUp.
+
+O nome das Lambdas só é fixo na `AuthFunction` (`toyotatech-auth`). As outras três recebem nome gerado pelo SAM, com sufixo que muda a cada deploy — para concurrency e logs, ler os nomes de `lambda list-functions`.
 
 Saídas: `ApiUrl`, `UserPoolId`, `UserPoolClientId` → `apps/mobile/.env`.
 

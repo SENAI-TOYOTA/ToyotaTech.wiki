@@ -13,7 +13,7 @@ Detalhe técnico: [Backend Serverless](Backend-Serverless) · [Rate Limiting](Ba
 | AuthFunction (`toyotatech-auth`) | services/auth/ | handler.lambda_handler | COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, COGNITO_REGION, PROFILE_TABLE_NAME, RATE_LIMIT_TABLE_NAME | POST /auth/check-email, /register (201), /login, /verify-email, /resend-verification, /refresh, /set-password + PreSignUp trigger |
 | ProfileFunction | services/profile/ | handler.lambda_handler | COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, PROFILE_TABLE_NAME | GET /profile, PUT /profile, GET /me |
 | GarageFunction | services/garage/ | handler.lambda_handler | COGNITO_USER_POOL_ID, COGNITO_CLIENT_ID, GARAGE_TABLE_NAME, PURCHASE_TABLE_NAME, PROFILE_TABLE_NAME | GET /garage/current, PUT /garage/current, POST /garage/resolve, POST /garage/link |
-| TrackingFunction | services/tracking/ | handler.lambda_handler | TRACKING_TABLE_NAME, GARAGE_TABLE_NAME | GET /garage/status, POST /garage/ingest |
+| TrackingFunction | services/tracking/ | handler.lambda_handler | TRACKING_TABLE_NAME, GARAGE_TABLE_NAME, INGEST_KEY_PARAMETER_NAME | GET /garage/status, POST /garage/ingest |
 
 Todas com `Layers: CommonLayer` e `Role: LabRole`. Cada handler usa `ROUTES` dict e `ApiError`.
 
@@ -26,6 +26,7 @@ Todas com `Layers: CommonLayer` e `Role: LabRole`. Cada handler usa `ROUTES` dic
 - `cognito.py`: `cognito_client` (boto3), `COGNITO_USER_POOL_ID/CLIENT_ID`, `extract_token`, `parse_attributes`, `build_user`, `is_federated`, `link_provider`, `get_user_by_access_token`, `initiate_auth`
 - `cognito_users.py`: `find_by_email` (admin_get_user + list_users Filter com escape de `\` e `"`; sem full scan), `find_local_by_email`, `link_federated_if_needed`
 - `ratelimit.py`: token bucket DynamoDB por `route#ip` (ver [Rate Limiting](Backend-Rate-Limiting))
+- `ingest_key.py`: `require_ingest_key(event)` — chave compartilhada do ingest, lida de SSM `SecureString` com `hmac.compare_digest`, cache por execução, falha fechada
 - `ddb.py`: `dynamodb_resource`, `get_table(name)`
 
 Sem regra de negócio no layer; sem import cross-service.
@@ -34,7 +35,7 @@ Sem regra de negócio no layer; sem import cross-service.
 
 `AWS::Serverless::HttpApi`, stage `$default`.
 
-- **Throttle:** `DefaultRouteSettings` Burst 50 / Rate 100
+- **Throttle:** `DefaultRouteSettings` Burst 10 / Rate 20
 - **CORS** (propriedade do API Gateway; ignora headers de expose da Lambda):
   - `AllowOrigins`: parâmetro `AllowedOrigin` (default `*`)
   - `AllowHeaders`: Content-Type, Authorization
@@ -77,7 +78,7 @@ Item legado escrito antes da mudança **não tem** o atributo e fica invisível 
 
 ## Ingest Tracking
 
-`TrackingFunction` aceita `POST /garage/ingest` (HTTP) e invocação direta IoT (sem `requestContext`). `ingest.extract_iot_tracking_payload` + `coerce_iot_tracking_payload` normaliza formatos; `store` grava em `TrackingTable`; `GET /garage/status` mescla evento mais recente se `receivedAt >= trackingUpdatedAt`.
+`TrackingFunction` aceita `POST /garage/ingest` por HTTP, protegido pela chave `X-Ingest-Key` (ver [Rate Limiting](Backend-Rate-Limiting)). `ingest.coerce_iot_tracking_payload` normaliza os formatos de fábrica; `store` grava em `TrackingTable`; `GET /garage/status` mescla evento mais recente se `receivedAt >= trackingUpdatedAt`. A invocação direta IoT (evento sem `requestContext`) foi removida no `9c8a26d`.
 
 ## Legado
 

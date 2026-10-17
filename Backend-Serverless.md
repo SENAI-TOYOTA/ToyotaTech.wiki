@@ -21,7 +21,9 @@ Backend em `apps/server/` — AWS SAM, Lambda Python 3.12, API Gateway HTTP API,
 | AuthFunction | `toyotatech-auth` | `/auth/*` + trigger PreSignUp |
 | ProfileFunction | — | `/profile`, `/me` |
 | GarageFunction | — | `/garage/current`, `resolve`, `link` |
-| TrackingFunction | — | `/garage/status`, `ingest` |
+| TrackingFunction | `toyotatech-TrackingFunction-NNdZQ6D6oxPp` | `/garage/status`, `ingest` |
+
+Só a `AuthFunction` declara `FunctionName`. As outras três recebem nome gerado pelo SAM, com sufixo que **muda a cada deploy** — o `toytatech-profile` do Handoff nunca existiu. Para inspecionar concorrência, use os nomes de `lambda list-functions`, não os do template.
 
 Handlers usam dict `ROUTES` + `ApiError`. Sem import entre `services/*`.
 
@@ -41,7 +43,7 @@ Handlers usam dict `ROUTES` + `ApiError`. Sem import entre `services/*`.
 | GET/PUT | `/garage/current` | 200 |
 | POST | `/garage/resolve`, `/garage/link` | 200 |
 | GET | `/garage/status` | 200 |
-| POST | `/garage/ingest` | 200 |
+| POST | `/garage/ingest` | 200 (exige `X-Ingest-Key`; sem chave 401) |
 
 OPTIONS → 204 no handler; CORS de fato gerenciado pelo **HTTP API** (`CorsConfiguration`).
 

@@ -1,8 +1,57 @@
 # Handoff de Sessão
 
-Documento de continuidade. Última atualização: **2026-10-08**.
+Documento de continuidade. Última atualização: **2026-10-16**.
 
 > O roteiro de trabalho está em **[Plano de Ação](Plano-de-Acao)**. Esta página guarda o estado.
+
+## Estado do ambiente (2026-10-16)
+
+| Item | Estado |
+|---|---|
+| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `9c8a26d`, sincronizado com `origin/develop` |
+| CI | 4 workflows **success** em `9c8a26d` (rodaram 2026-10-16) |
+| Testes locais | **226** pytest (era 216) · **56** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
+| Stack `toyotatech` | **deploy de `9c8a26d` NÃO feito** — o ar é anterior ao commit |
+| SSM | `/toyotatech/garage/ingest/key` criado 2026-10-08, `SecureString`, Version 1. **Não reverificado depois** |
+
+> Os valores de 2026-10-07 abaixo (concorrência, throttle, Cognito, ApiUrl) foram medidos em 2026-10-08 e não reconferidos em 2026-10-16 — a credencial não estava disponível.
+
+## #264 — código no ar, **deploy pendente**
+
+**O mais importante desta página.** A correção de segurança está mergeada e com CI verde, e o endpoint **em produção continua aceitando escrita anônima**.
+
+Entregue em `9c8a26d`:
+
+- `common/ingest_key.py`: chave lida de SSM `SecureString`, comparada com `hmac.compare_digest`, cache por execução. Só o **nome** do parâmetro vai para env var.
+- Fail-closed em 4 caminhos: header ausente/errado (401), parâmetro não configurado, valor vazio, SSM sem permissão (500).
+- `INGEST_KEY_PARAMETER_NAME` no template.
+- Caminho de invocação direta IoT **removido**, junto com `extract_iot_tracking_payload` e `TRACKING_FIELDS`. O template não declara trigger IoT, então só era alcançável por `lambda:InvokeFunction`.
+- Simulador manda `X-Ingest-Key` e avisa no log em vez de postar num 401 engolido pelo `except`.
+- **226 pytest** (+10). Mutação verificada 3 vezes: neutralizar a comparação, remover o guard de presença e degradar o erro de SSM **cada uma quebra a suíta**.
+
+### Ordenar a próxima sessão
+
+1. `sts get-caller-identity` primeiro — credencial de sessão não persiste
+2. `describe-stacks` + 4 `get-function-concurrency` (ler nomes de `list-functions`)
+3. `sam build` sem pipe mascarando exit code
+4. `sam deploy` — **orçamento de 4 requests**: 401 sem chave e 401 com chave errada (rodo eu), 200 com chave certa (roda o usuário, para o segredo não entrar na transcrição) + 1 de controle
+5. Se o primeiro request der 500 `Chave de ingest indisponível no SSM.`, é a IAM abaixo
+
+### IAM — parede de permissão, não falta de sondagem
+
+`LabRole` não tem política inline; tem 3 `VocLabPolicy` gerenciadas do Academy, **ilegíveis**: `Pvoclabs1` nega `iam:GetPolicyVersion` explicitamente. `simulate-principal-policy` também indisponível. Não é sondável — a permissão precisa ser concedida pelo usuário.
+
+O **usuário** `voclabs` tem `ssm:GetParameter` (provado: pedir o inexistente devolve `ParameterNotFound`, não `AccessDenied`). Isso **não** prova o `LabRole`, que é identidade diferente.
+
+## Erros meus nesta sessão, para não repetir
+
+**Escrevi "456 bytes de política" medindo o tamanho de uma mensagem de erro.** O `2>&1` dentro do comando de leitura colocou o erro na variável, e `wc -c` mediu o erro. A conclusão "nenhuma menção a ssm" era inválida.
+
+**Quase reportei "concorrência 0".** `list-functions` não popula `ReservedConcurrentExecutions` nessa conta; mapeei `null` para `0`. A prova de que era artefato: `get-function-concurrency` na mesma sessão devolveu 4 para a auth. Por isso a contagem de concorrência **precisa** vir de `get-function-concurrency` nome a nome.
+
+**Quase reportei "nenhum check de CI".** `gh run list --commit <sha-curto>` devolveu vazio; o SHA completo devolveu 4/4 verde. Use sempre o SHA completo.
+
+**Perdi três páginas de edição da wiki** por tê-las escrito num clone em `/tmp` sem commitar. `/tmp` é perdido. Documentação da wiki só vale depois de commit e push.
 
 ## Estado do ambiente (2026-10-07)
 
@@ -27,6 +76,8 @@ Documento de continuidade. Última atualização: **2026-10-08**.
 
 O lab da AWS Academy tem limite rígido e **já aplicou ban 2×** (ver #287). Antes de qualquer ação:
 
+0. **Nada na AWS sem aval do usuário e com o orçamento declarado ANTES da chamada** — não depois, na frase seguinte. Duas restrições distintas: **limite de requests** (risco de ban; Lambda acordando é o pior caso, e um deploy errado pode estourar os 10 de concorrência) e **limite de permissão** (`Pvoclabs1` nega `iam:GetPolicyVersion`; parede, não portão que abra sondando — sondar parede queima request sem chance de resposta).
+
 1. **Concorrência em 9/10.** `sam deploy` que suba um Lambda extra pode ser barrado. Conferir `get-function-concurrency` antes e não mexer em `ReservedConcurrent` sem decisão do usuário.
 2. **Throttle 10/20.** Flush de requisições gera 429. Nunca rodar `scripts/smoke_429.py` com o volume padrão — ele dispara requisições de propósito.
 3. **Orçamento de requests.** Se a validação exigir rede, contar as chamadas antes. Sequencial e com intervalo; 4 requests é o orçamento padrão para um smoke.
@@ -40,13 +91,16 @@ O escopo corrente é **exclusivamente o Project 30**. As 92 issues abertas que t
 
 Regra: contagens de "issues abertas", auditorias de card e verificação de alinhamento usam **só o Project 30**.
 
-## Board Project 30 (2026-10-08)
+## Board Project 30 (2026-10-16, reconferido)
 
 | Status | Qtd | Issues |
 |---|---|---|
 | **In Review** | 1 | #284 |
 | **Backlog** | 15 | #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #292 |
 | **Done** | 56 | — |
+| **Total** | 72 | |
+
+Card da #264: `PVTI_lADODH2gWs4Bg4CMzg4_zK0`, em **Backlog**. Não sai daí até o deploy e a validação ao vivo.
 
 Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** após validação explícita.
 
@@ -312,20 +366,20 @@ Ver "Escopo do trabalho" acima. O "Board - Legado" está congelado.
 
 O teste de concorrência do #289 encontrou um bug que 11 testes não pegaram: 4 requests paralelos disparavam 4 renovações, que é a forma do tráfego que tomou ban do lab. Mutação é a prova de que o teste tem conteúdo — mas a primeira versão **não pegava**, porque dependia de corrida de timing.
 
-## #264 — recomendação para quem pegar
+## #264 — implementado, deploy pendente
 
-Endpoint sem autenticação é o item mais grave da fila. A recomendação, que **ainda não foi implementada**:
+A recomendação de chave compartilhada **foi implementada** em `9c8a26d`. Ver a seção "#264 — código no ar, deploy pendente" no topo.
 
-**Chave compartilhada em header, validada com comparação em tempo constante.**
+O que mudou em relação ao plano original: o passo de criar o parâmetro **não precisou ser do usuário**. Ele pode ser feito pelo agente sem o segredo entrar na transcrição, porque a geração acontece dentro do shell:
 
-| Passo | Quem faz |
-|---|---|
-| Criar o `AWS::SSM::Parameter` tipo `SecureString` | **o usuário**, no terminal dele |
-| Ler o parâmetro, validar o header, IAM, testes | o agente |
+```bash
+KEY=$(openssl rand -base64 32)
+aws ssm put-parameter --name /toyotatech/garage/ingest/key \
+  --type SecureString --value "$KEY" --overwrite
+unset KEY
+```
 
-O segredo **não deve passar pelo agente**: ele já apareceu no histórico do shell e na transcrição quando foram as credenciais AWS. SSM e não variável de ambiente, porque env var de Lambda é legível por `lambda:GetFunctionConfiguration`.
-
-Por que chave e não JWT de usuário: o único chamador de `/garage/ingest` é o **simulador IoT** (`infra/docker/README.md:20`), não o app — `apps/mobile/services/tracking.ts` só chama `/garage/status`. Exigir JWT de cliente para telemetria de fábrica seria desenhado ao contrário.
+O texto do comando não contém o segredo e `put-parameter` não ecoa o valor. `get-parameter` **sem** `--with-decryption` devolve o blob cifrado, que é o jeito certo de conferir que o parâmetro existe sem vê-lo.
 
 Rate limit no ingest fica para depois: o dimensionamento de `common/ratelimit.py` (`CAPACITY 20`, refill 1/s) foi feito para `/auth/*` e pode barrar ingest legítimo da fábrica. Precisa do padrão real de chamadas.
 
@@ -382,14 +436,15 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **#284** decide o destino — único card ainda em **In Review**, bloqueado pela #288
-2. **#289** (interceptor de refresh) — o único item pesado do Backlog
-3. **#263** — recebeu o achado da #290: decidir se o guard de imutabilidade do CPF passa a considerar a validade do CPF armazenado
-4. **#288** — card criada em Backlog (`PVTI_...zg_RI1s`), depende de #284
-5. Deploy do `64539f1` quando o lab liberar, para validar as correções de senha ao vivo
-6. Backlog de limpeza: [Backlog de Limpeza](Backlog-Limpeza)
+1. **Deploy do `9c8a26d`** — a prioridade absoluta. Até lá a escrita anônima do ingest está aberta em produção. Ver a sequência ordenada no topo.
+2. **IAM do `LabRole`** — precisa de `ssm:GetParameter`. Bloqueio de permissão do lab, não falta de tentativa.
+3. **#264** — fechar e mover o card só depois do deploy e da validação ao vivo, com aval explícito do usuário
+4. **#284** decide o destino — único card ainda em **In Review**, bloqueado pela #288
+5. **#263** — recebeu o achado da #290: decidir se o guard de imutabilidade do CPF passa a considerar a validade do CPF armazenado
+6. **#288** — card em Backlog (`PVTI_...zg_RI1s`), depende de #284
+7. Backlog de limpeza: [Backlog de Limpeza](Backlog-Limpeza)
 
-> ~~Push da develop~~ — feito em `64539f1`, CI 4/4 verde.
+> Push da develop **feito** em `9c8a26d`, CI 4/4 verde em 2026-10-16. Deploy **não** feito.
 
 ## Contexto
 Projeto acadêmico SENAI/Toyota: mobile Expo (SDK 57) + web Next + backend serverless AWS Academy (SAM, Lambda Py3.12, DynamoDB, Cognito). Fluxo humano no board; sem ação AWS sem autorização.

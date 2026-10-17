@@ -6,7 +6,7 @@
 Mobile App (Expo/React Native)
     |
     v
-API Gateway HTTP API (CORS + throttle 50/100)
+API Gateway HTTP API (CORS + throttle 10/20)
     |
     +---> AuthFunction (Python 3.12 + CommonLayer)
     |         |-- rate limit token bucket (AuthRateLimitTable)

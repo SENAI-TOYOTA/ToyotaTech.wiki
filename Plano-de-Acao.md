@@ -1,6 +1,6 @@
 # Plano de Ação
 
-Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-08** (base `develop @ 10ca54d`).
+Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-16** (base `develop @ 9c8a26d`).
 
 Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff).
 
@@ -8,10 +8,11 @@ Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o 
 
 | Item | Estado |
 |---|---|
-| `develop` | `10ca54d`, sincronizado, árvore limpa |
-| CI | 4 workflows **success** em `10ca54d` |
-| Qualidade backend | `ruff check` ✓ · `ruff format --check` (42) ✓ · detector comments ✓ · **216 pytest** ✓ |
+| `develop` | `9c8a26d`, sincronizado, árvore limpa |
+| CI | 4 workflows **success** em `9c8a26d` |
+| Qualidade backend | `ruff check` ✓ · `ruff format --check` (43) ✓ · detector comments ✓ · **226 pytest** ✓ |
 | Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **56 jest** ✓ |
+| Deploy do HEAD | **não feito** — o ar é anterior ao `9c8a26d` |
 | Lab AWS | **ativo** — conta `886885695506`, `us-east-1` |
 | Credenciais | só via `export` na MESMA chamada (não persistem) |
 | `~/.aws/credentials` | guarda credencial antiga; **escrita negada** no ambiente |
@@ -93,13 +94,26 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 
 > A fase continua **aberta** pelos itens acima. Fechá-la depende de #284 e da decisão sobre #260.
 
+### Fase 3b — #264 no ar (2026-10-08 código, 2026-10-16 push)
+
+- [x] `common/ingest_key.py` com `hmac.compare_digest`, cache por execução, fail-closed em 4 caminhos
+- [x] `INGEST_KEY_PARAMETER_NAME` no template — **só o nome**, o valor fica no SSM
+- [x] Caminho de invocação direta IoT removido (`extract_iot_tracking_payload`, `TRACKING_FIELDS`)
+- [x] Simulador manda `X-Ingest-Key` e avisa no log em vez de postar num 401 engolido
+- [x] Parâmetro `/toyotatech/garage/ingest/key` criado, `SecureString`, Version 1
+- [x] `9c8a26d` pushed, CI 4/4 verde em 2026-10-16
+- [ ] **`sam deploy` — a pendência que fecha a porta**
+- [ ] IAM `ssm:GetParameter` no `LabRole` (bloqueio de permissão do lab)
+- [ ] Validação ao vivo: 2× 401 (roda o agente) + 200 com a chave (roda o usuário)
+- [ ] Fechar #264 e mover o card — **só com aval explícito**
+
 ### Fase 4 — Backlog de limpeza
 
 1. ~~**#276** pytest no CI + cobertura de `apps/client`~~ — **Done**
 2. **#272** / **#273** docs (README raiz, docs do monólito)
 3. Resto do [Backlog de Limpeza](Backlog-Limpeza): #269, #270, #271, #274, #275, #277, #278, #279, #280 (~~#281~~ Done)
 
-Issues de produto, fora da sequência de limpeza: **#266** em **In Review** (2026-10-07); #262, #263, #264, #289 em Backlog. ~~#261~~ **Done** em 2026-10-07.
+Issues de produto, fora da sequência de limpeza: #262, #263, #264, #289 em Backlog. ~~#261~~ **Done**. **#266 Done**; **#289 Done** (código em `10ca54d`); **#262 Done**; **#264 com código pronto e deploy pendente**.
 
 Issues de produto criadas em 2026-10-07, saídas da revisão do #261: **#290** (`is_complete` exige CPF com DV) e **#291** (`$` do regex casa antes de `\n`).
 

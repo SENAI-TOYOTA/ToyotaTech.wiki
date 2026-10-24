@@ -103,7 +103,7 @@ Regra: contagens de "issues abertas", auditorias de card e verificação de alin
 
 Card da #264: `PVTI_lADODH2gWs4Bg4CMzg4_zK0`, em **Backlog**. Não sai daí até o deploy e a validação ao vivo.
 
-Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** após validação explícita.
+Card só vai a **Done** depois da revisão em **In Review** e apenas se nenhuma modificação for necessária. Se a revisão exigir mudança, o card permanece em **In Review** até a correção e nova revisão. Fluxo definido em `AGENTS.md` em 2026-10-23.
 
 > **#288** (Identity Provider Google) tem **card em Backlog** (`PVTI_...zg_RI1s`). Depende de #284.
 

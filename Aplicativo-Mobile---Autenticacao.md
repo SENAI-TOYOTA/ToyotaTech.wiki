@@ -20,6 +20,8 @@
 4. `is_federated` detecta `EXTERNAL_PROVIDER` ou prefixo `google_`
 5. PreSignUp: `federation.pre_sign_up` valida email duplicado e vincula via `admin_link_provider_for_user`
 
+> **Estado do login Google (2026-10-24): não funcional.** O template declara `UserPoolDomain` e `CallbackURLs`/`LogoutURLs` (#284, escopo `aws.cognito.signin.user.admin` incluído em `3270243`), mas o `AWS::Cognito::UserPoolIdentityProvider` não existe (#288) — falta projeto Google Cloud, consent screen e Client ID/Secret. Declarar o Google em `SupportedIdentityProviders` sem o IdP derruba o deploy.
+
 ## Fluxo de Sessão
 
 - Persistência: SecureStore (`toyotatech.auth.session`), ou `localStorage` na web
@@ -28,6 +30,7 @@
 - Cold start (`hydrateSession`) usa `expiresAt` para renovar antes de gastar uma chamada — evita o 401 previsível
 - Refresh rejeitado (4xx) → limpa sessão → `/(auth)`
 - `setPassword` POST /auth/set-password para federados criarem senha local
+- **Persistência degradada é visível (desde `08e0b9e`, #292):** `services/sessionStorage.ts` expõe `SessionPersistence` (`persistent` | `memory-only` | `unavailable`); o `AuthContext` propaga o estado e a tela de perfil avisa quando a sessão não será gravada
 
 ### Como a renovação é organizada
 

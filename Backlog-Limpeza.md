@@ -62,4 +62,4 @@ Untracked/ignored, não versiona:
 - Mobile: components/hooks/services/utils/assets todos referenciados
 
 ## Fluxo do board
-Backlog → In Progress → In Review → Done. Não fechar issue sem revisão; card só vai a Done após validação do usuário.
+Backlog → In Progress → In Review → Done. Card só vai a Done após revisão sem modificações necessárias; se a revisão exigir mudança, permanece em In Review.

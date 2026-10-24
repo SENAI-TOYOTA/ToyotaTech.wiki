@@ -2,7 +2,9 @@
 
 Mapeamento read-only do repositório (2026-09-23, `develop @ c30d4f8`). Cada item virou issue + card no **Project 30**.
 
-Status dos cards em **2026-10-07**: **Done** = #268, #276, #281. Os demais seguem em **Backlog**. Nenhum item desta lista foi tocado na revisão do #261.
+**Status em 2026-10-24: todos os itens desta página estão `Done`** — #269, #270, #271, #272, #273, #274, #275, #276, #277, #278, #279 e #280 fechados entre 2026-10-20 e 2026-10-24. As tabelas abaixo ficam como registro histórico do mapeamento original.
+
+Dois itens mudaram de decisão na execução: os **PDFs e PNGs acadêmicos foram mantidos** (#274 removeu apenas código e SVGs default) e as imagens `corolla-*.png` foram convertidas para JPEG (#278, 5,5 MB → 660 KB), em vez de descartadas.
 
 ## Visão geral do repo
 

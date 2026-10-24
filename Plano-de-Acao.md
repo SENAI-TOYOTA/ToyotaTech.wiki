@@ -1,6 +1,6 @@
 # Plano de Ação
 
-Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-16** (base `develop @ 9c8a26d`).
+Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-24** (base `develop @ a3b58e7`, `main @ a22a61d`).
 
 Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff).
 
@@ -8,10 +8,10 @@ Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o 
 
 | Item | Estado |
 |---|---|
-| `develop` | `9c8a26d`, sincronizado, árvore limpa |
-| CI | 4 workflows **success** em `9c8a26d` |
-| Qualidade backend | `ruff check` ✓ · `ruff format --check` (43) ✓ · detector comments ✓ · **226 pytest** ✓ |
-| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **56 jest** ✓ |
+| `develop` / `main` | `a3b58e7` / `a22a61d`, sincronizados, árvore limpa |
+| CI | 5 workflows **success** (inclui `client-lint`) |
+| Qualidade backend | `ruff check` ✓ · `ruff format --check` (43) ✓ · detector comments ✓ · **249 pytest** ✓ |
+| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **68 jest** ✓ |
 | Deploy do HEAD | **não feito** — o ar é anterior ao `9c8a26d` |
 | Lab AWS | **ativo** — conta `886885695506`, `us-east-1` |
 | Credenciais | só via `export` na MESMA chamada (não persistem) |
@@ -102,22 +102,25 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 - [x] Simulador manda `X-Ingest-Key` e avisa no log em vez de postar num 401 engolido
 - [x] Parâmetro `/toyotatech/garage/ingest/key` criado, `SecureString`, Version 1
 - [x] `9c8a26d` pushed, CI 4/4 verde em 2026-10-16
-- [ ] **`sam deploy` — a pendência que fecha a porta**
+- [ ] **`sam deploy` — a pendência que fecha a porta** (inalterada em 2026-10-24)
 - [ ] IAM `ssm:GetParameter` no `LabRole` (bloqueio de permissão do lab)
 - [ ] Validação ao vivo: 2× 401 (roda o agente) + 200 com a chave (roda o usuário)
 - [ ] Fechar #264 e mover o card — **só com aval explícito**
 
-### Fase 4 — Backlog de limpeza
+### Fase 4 — Backlog de limpeza — **CONCLUÍDA (2026-10-24)**
 
-1. ~~**#276** pytest no CI + cobertura de `apps/client`~~ — **Done**
-2. **#272** / **#273** docs (README raiz, docs do monólito)
-3. Resto do [Backlog de Limpeza](Backlog-Limpeza): #269, #270, #271, #274, #275, #277, #278, #279, #280 (~~#281~~ Done)
+1. [x] **#276** pytest no CI + cobertura de `apps/client` — **Done**; `client-lint.yml` criado em `e4bef36`
+2. [x] **#272** / **#273** docs (README raiz, docs do monólito) — **Done**
+3. [x] Resto do [Backlog de Limpeza](Backlog-Limpeza): #269, #270, #271, #274, #275, #277, #278, #279, #280 — **Done**
 
-Issues de produto, fora da sequência de limpeza: #262, #263, #264, #289 em Backlog. ~~#261~~ **Done**. **#266 Done**; **#289 Done** (código em `10ca54d`); **#262 Done**; **#264 com código pronto e deploy pendente**.
+Issues de produto: #262, #263, #266, #289, #290, #291 — **Done**. Restam **#264** (código pronto, deploy pendente) e **#288** (insumo externo).
 
-Issues de produto criadas em 2026-10-07, saídas da revisão do #261: **#290** (`is_complete` exige CPF com DV) e **#291** (`$` do regex casa antes de `\n`).
+### Fase 5 — Reconciliação de branches — **CONCLUÍDA (2026-10-24)**
 
-**#288** (Identity Provider Google) tem card em Backlog. Depende de #284.
+- [x] PR **#294** (`chore/280-reconcile`): merge de `develop` em `main`, 2 conflitos resolvidos (`.gitignore` união; `test_tracking.py` de `develop`), `deploy.md` de `main` preservado
+- [x] Workflows passaram a rodar em `main` e o `client-lint` foi criado
+- [x] `main` @ `a22a61d`; `develop` totalmente contido; 5 checks verdes
+- [ ] Poda de `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` — decisão da equipe
 
 **#292** — fallback de sessão quando o SecureStore falha (logout silencioso). Saída da revisão do #266. Decisão de produto.
 

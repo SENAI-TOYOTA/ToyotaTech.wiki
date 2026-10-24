@@ -82,4 +82,4 @@ Eventos úteis: `Rate limit store error.`, `Cognito error.`, `Internal error.` (
 ## Board (Project 30)
 
 Fluxo: Backlog → In Progress → In Review → Done.  
-Board em 2026-10-06: **In Review (6)** #260, #261, #266, #282, #283, #284 · **Backlog (15)** · **Done (47)**.
+Board em 2026-10-24: **Done (70)** · **Backlog (2)** #264, #288 · total 72. Nenhum card em In Review.

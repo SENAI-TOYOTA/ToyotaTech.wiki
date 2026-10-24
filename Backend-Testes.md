@@ -55,13 +55,14 @@ São **3** `conftest.py` divergentes entre si (sys.path e env stubs) — ver #27
 
 ## CI
 
-4 workflows em `.github/workflows/`, todos **success**:
+5 workflows em `.github/workflows/`, todos **success** (rodam em `develop` e `main`):
 
 | Workflow | O que roda |
 |---|---|
 | `backend-lint.yml` | `ruff check`, `ruff format --check`, detector de comentários via `tokenize` |
-| `backend-tests.yml` | `pytest apps/server` |
+| `backend-tests.yml` | `pytest apps/server` (**249** testes) |
 | `frontend-lint.yml` | `tsc --noEmit`, `eslint`, `prettier` (mobile) |
-| `frontend-tests.yml` | `jest` (mobile) |
+| `frontend-tests.yml` | `jest` (mobile, **68** testes em 6 suítes) |
+| `client-lint.yml` | `tsc --noEmit`, `eslint` (`apps/client`) — criado em 2026-10-23 |
 
-Gate antes de push em `develop`: ruff + pytest no backend, tsc + eslint + prettier + jest no mobile.
+Gate antes de push: ruff + pytest no backend, tsc + eslint + prettier + jest no mobile, tsc + eslint no client.

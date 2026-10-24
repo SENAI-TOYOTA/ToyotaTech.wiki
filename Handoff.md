@@ -1,20 +1,22 @@
 # Handoff de Sessão
 
-Documento de continuidade. Última atualização: **2026-10-16**.
+Documento de continuidade. Última atualização: **2026-10-24**.
 
 > O roteiro de trabalho está em **[Plano de Ação](Plano-de-Acao)**. Esta página guarda o estado.
 
-## Estado do ambiente (2026-10-16)
+## Estado do ambiente (2026-10-24)
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech`, branch **`develop`** @ `9c8a26d`, sincronizado com `origin/develop` |
-| CI | 4 workflows **success** em `9c8a26d` (rodaram 2026-10-16) |
-| Testes locais | **226** pytest (era 216) · **56** jest · ruff ok · forbid_comments ok · tsc/eslint/prettier ok |
+| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `a3b58e7`, **`main`** @ `a22a61d` (reconciliada, 0 commits pendentes de `develop`) |
+| CI | **5 workflows success**: `backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`, `client-lint` (este último criado nesta sessão) |
+| Testes locais | **249** pytest · **68** jest (6 suítes) · ruff ok · tsc/eslint/prettier ok |
 | Stack `toyotatech` | **deploy de `9c8a26d` NÃO feito** — o ar é anterior ao commit |
-| SSM | `/toyotatech/garage/ingest/key` criado 2026-10-08, `SecureString`, Version 1. **Não reverificado depois** |
+| SSM | `/toyotatech/garage/ingest/key` criado 2026-10-08, `SecureString`, Version 1. **Não reverificado desde então** |
+| Board Project 30 | **70 Done** · **2 Backlog** (#264, #288) · total 72 |
+| Branch protection | `main` exige 1 aprovação; merge do #294 exigiu `--admin` |
 
-> Os valores de 2026-10-07 abaixo (concorrência, throttle, Cognito, ApiUrl) foram medidos em 2026-10-08 e não reconferidos em 2026-10-16 — a credencial não estava disponível.
+> Os valores de 2026-10-07 abaixo (concorrência, throttle, Cognito, ApiUrl) foram medidos em 2026-10-08 e não reconferidos depois — a credencial não estava disponível.
 
 ## #264 — código no ar, **deploy pendente**
 
@@ -91,13 +93,12 @@ O escopo corrente é **exclusivamente o Project 30**. As 92 issues abertas que t
 
 Regra: contagens de "issues abertas", auditorias de card e verificação de alinhamento usam **só o Project 30**.
 
-## Board Project 30 (2026-10-16, reconferido)
+## Board Project 30 (2026-10-24, reconferido)
 
 | Status | Qtd | Issues |
 |---|---|---|
-| **In Review** | 1 | #284 |
-| **Backlog** | 15 | #263, #264, #269, #270, #271, #272, #273, #274, #275, #277, #278, #279, #280, #288, #292 |
-| **Done** | 56 | — |
+| **Done** | 70 | — |
+| **Backlog** | 2 | #264, #288 |
 | **Total** | 72 | |
 
 Card da #264: `PVTI_lADODH2gWs4Bg4CMzg4_zK0`, em **Backlog**. Não sai daí até o deploy e a validação ao vivo.
@@ -105,6 +106,39 @@ Card da #264: `PVTI_lADODH2gWs4Bg4CMzg4_zK0`, em **Backlog**. Não sai daí até
 Nenhum card sai de **In Review** sem OK do usuário. Card só vai a **Done** após validação explícita.
 
 > **#288** (Identity Provider Google) tem **card em Backlog** (`PVTI_...zg_RI1s`). Depende de #284.
+
+## Sessão 2026-10-20 → 2026-10-24 — limpeza, revisões e reconciliação
+
+14 issues fechadas, todas com card em **Done** após passar por **In Review**.
+
+| # | Entrega | Commit / ref |
+|---|---|---|
+| #269 | `.gitignore` raiz cobre `.env.*`, `node_modules/`, `coverage/` | `98717bf` |
+| #270 | referências quebradas em `api.ts` e `SAGA.md` | `636a4d8` |
+| #271 | volumes do compose ↔ `.gitignore`, README do docker | `ea40285` |
+| #272 | README raiz reescrito (estrutura real + wiki) | `ebfff99` |
+| #273 | docs do monolito para `docs/arquivo/` | `054b922` / `e99317c` |
+| #274 | código e assets órfãos removidos (PDFs mantidos) | `fce98a9` / `ce86ae9` |
+| #275 | deps removidas (client: three/react-360; mobile: 2) | `6e377d9` / `34f2e9a` |
+| #277 | conftest único + testes de garage/profile (21 novos) | `1e9575e` / `5effe36` |
+| #278 | `name` = Toyota Tech; imagens JPEG (5,5 MB → 660 KB) | `2545f72`, `43d8180` |
+| #279 | decisão: **manter** `infra/` | — |
+| #280 | `main` reconciliada com `develop` (PR #294) | `a22a61d` |
+| #284 | `AllowedOAuthScopes` com `signin.user.admin` | `3270243` |
+| #292 | estado de persistência da sessão exposto no mobile | `08e0b9e` / `e7a1eef` |
+| #263 | nome completo validado, CPF atômico (409), data em BRT | `483265d` |
+
+### Achados desta sessão
+
+- **CI não cobria `apps/client`** — workflow `client-lint.yml` criado (`e4bef36`); o primeiro run já barrou 5 warnings reais, corrigidos em `a3b58e7`.
+- **Workflows não rodavam em `main`** — passaram a rodar; os 5 checks ficaram verdes no PR e após o merge.
+- **`.env.example` do mobile tinha o endpoint do lab destruído** — virou placeholder.
+- **Prettier flake:** `npx prettier --check .` pode falhar se rodar junto do `tsc`, porque o `tsc` regenera `.expo/types/router.d.ts` (arquivo gerado, gitignored). Rodar isolado passa.
+- **PENDENCIAS.md** do repo foi reescrito com o estado atual.
+
+### Regra de fluxo de card (nova, em `AGENTS.md`)
+
+`Backlog` → `In Progress` → `In Review` → `Done`. **Nunca** direto para Done. Só sai de `In Review` para `Done` quando a revisão não exigir nenhuma modificação; se exigir, o card fica em `In Review` até a correção e nova revisão.
 
 ## Issues fechadas
 
@@ -436,15 +470,14 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **Deploy do `9c8a26d`** — a prioridade absoluta. Até lá a escrita anônima do ingest está aberta em produção. Ver a sequência ordenada no topo.
+1. **Deploy do `9c8a26d`** — prioridade absoluta. Até lá a escrita anônima do ingest está aberta em produção. Ver a sequência ordenada no topo.
 2. **IAM do `LabRole`** — precisa de `ssm:GetParameter`. Bloqueio de permissão do lab, não falta de tentativa.
 3. **#264** — fechar e mover o card só depois do deploy e da validação ao vivo, com aval explícito do usuário
-4. **#284** decide o destino — único card ainda em **In Review**, bloqueado pela #288
-5. **#263** — recebeu o achado da #290: decidir se o guard de imutabilidade do CPF passa a considerar a validade do CPF armazenado
-6. **#288** — card em Backlog (`PVTI_...zg_RI1s`), depende de #284
-7. Backlog de limpeza: [Backlog de Limpeza](Backlog-Limpeza)
+4. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret). Único item além do #264 no Backlog
+5. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe
+6. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
 
-> Push da develop **feito** em `9c8a26d`, CI 4/4 verde em 2026-10-16. Deploy **não** feito.
+> Push da `develop` **feito** em `a3b58e7`; `main` em `a22a61d`; CI 5/5 verde nas duas. Deploy **não** feito.
 
 ## Contexto
 Projeto acadêmico SENAI/Toyota: mobile Expo (SDK 57) + web Next + backend serverless AWS Academy (SAM, Lambda Py3.12, DynamoDB, Cognito). Fluxo humano no board; sem ação AWS sem autorização.

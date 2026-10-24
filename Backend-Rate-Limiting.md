@@ -61,7 +61,7 @@ OPTIONS e PreSignUp não passam pelo bucket.
 
 Issue [#264](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/264). Registrado aqui porque esta página é a referência de segurança do backend.
 
-**A escrita anônima está fechada no código** (`9c8a26d`, CI 4/4 verde). O deployed ainda não recebeu o commit — ver [Handoff](Handoff).
+**A escrita anônima está fechada no código** (`9c8a26d`, CI verde). O deployed ainda não recebeu o commit — ver [Handoff](Handoff).
 
 A rota `POST /garage/ingest` (`TrackingFunction`) **não** usa JWT de usuário, por desenho. O único chamador é o simulador IoT (`infra/docker/simulador/simulador.py`), não o app — `apps/mobile/services/tracking.ts` só chama `/garage/status`. Exigir token de cliente para telemetria de fábrica é desenhado ao contrário.
 

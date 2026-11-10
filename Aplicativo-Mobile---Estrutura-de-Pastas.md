@@ -13,9 +13,9 @@ apps/mobile/
 │   │   ├── home.tsx
 │   │   ├── financing.tsx
 │   │   ├── vehicle-management.tsx
-│   │   ├── profile.tsx
-│   │   └── tracking.tsx          # hidden, timeline produção
+│   │   └── profile.tsx
 │   ├── profile-setup.tsx
+│   ├── tracking.tsx              # timeline produção (Stack raiz)
 │   └── notifications.tsx
 ├── components/                   # Logo.tsx, ui/Button, TextInput, SocialButton, ScreenSectionHeader
 ├── contexts/AuthContext.tsx      # SecureStore session

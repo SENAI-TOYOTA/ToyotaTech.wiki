@@ -41,7 +41,7 @@ _Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notifi
 ### `(tabs)/home.tsx`
 - Saudação primeiro nome
 - Card hero `corolla-main.png`
-- Botão "Verificar Status" → `tracking` (hidden)
+- Botão "Verificar Status" → `/tracking` (Stack raiz)
 - Carousel destaques + "Guia e Novidades"
 
 ### `(tabs)/financing.tsx`
@@ -58,20 +58,20 @@ _Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notifi
 - CPF bloqueado após preenchimento
 - "Sair da conta" + "Salvar" (`updateProfile` PUT /profile)
 
-### `(tabs)/tracking.tsx` (hidden, href: null)
-- Card veículo
-- Timeline: Início → Pintura → Montagem → Embarque → Trânsito → Entrega
-- Status: completed / current / pending
-- Dados reais via `tracking.ts#fetchTrackingStatus` — GET /garage/status (TrackingFunction mescla GarageTable + TrackingTable). **Não há mock**: chama a API real.
-
-> Correção 2026-10-08: esta linha citava `fetchGarageStatus`, função que não existe, e afirmava que o tracking "permanece mock apenas para dev". As duas coisas estavam erradas.
-
 ## Telas Fora das Abas
 
 ### `profile-setup.tsx`
 - Obrigatória se `needsProfile`
 - Nome, data nascimento, CPF
 - Google: opção criar senha via `setPassword` POST /auth/set-password
+
+### `tracking.tsx`
+- Rota fora das abas (Stack raiz) acessada a partir da Home ("Verificar Status")
+- Botão voltar com fallback seguro (`canGoBack` ? `back` : `replace('/home')`)
+- Card veículo
+- Timeline: Início → Pintura → Montagem → Embarque → Trânsito → Entrega
+- Status: completed / current / pending
+- Dados reais via `tracking.ts#fetchTrackingStatus` — GET /garage/status (TrackingFunction mescla GarageTable + TrackingTable). **Não há mock**: chama a API real.
 
 ### `notifications.tsx`
 - Modal full-screen placeholder (caixa de entrada vazia)

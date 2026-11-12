@@ -16,6 +16,7 @@
 - Layouts: `cta` (bloco) e `row` (linha, altura `sizes.buttonRow` = 40).
 - Props: `title`, `icon`, `loading`, `disabled`, `onPress`, `style`, `textStyle`, `accessibilityLabel`.
 - Elevação por camada sólida deslocada em `elevation.offset` (6).
+- Raio de canto `radii.button` (1px).
 - Em `row`, a área de toque é garantida por `hitSlop` até `touch.minTarget` (44).
 - Arquivo: `components/ui/Button.tsx`
 
@@ -25,17 +26,17 @@
 - Arquivo: `components/ui/TextField.tsx`
 
 ### TextInput
-- Campo com borda preta (`borders.thin`) e raio `radii.sm`.
+- Campo com borda preta (`borders.thin`) e raio `radii.sm` (1px).
 - `containerStyle` aceita `StyleProp<ViewStyle>`.
 - Arquivo: `components/ui/TextInput.tsx`
 
 ### Card
-- Fundo branco, borda `borders.thin` e raio `radii.sm`.
+- Fundo branco, borda `borders.thin` e raio `radii.sm` (1px).
 - Props: `padding` (default `spacing.md`), `style`.
 - Arquivo: `components/ui/Card.tsx`
 
 ### Badge
-- Pílula com raio `radii.pill` e texto `textStyles.badge`.
+- Chip com raio `radii.sm` e texto `textStyles.badge`; aceita `style` e `textStyle`.
 - Props: `label`, `style`.
 - Arquivo: `components/ui/Badge.tsx`
 
@@ -74,7 +75,7 @@ colors: primary #EB0A1E, black, white, gray #999, grayLight #E5E5E5, background,
 fonts: regular Afacad_400Regular, medium 500, semiBold 600, bold 700
 fontSize: xs 12, sm 14, md 16, lg 20, xl 24, xxl 32, logo 50
 spacing: xs 4, sm 8, md 16, lg 24, xl 32, xxl 48
-radii: none 0, sm 2, md 6, lg 12, pill 999
+radii: button 1, sm 1, md 6, lg 12
 borders: thin 1, strong 2, color preto
 touch: minTarget 44
 sizes: buttonRow 40, inputField 50

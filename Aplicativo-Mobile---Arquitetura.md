@@ -35,7 +35,7 @@ API Gateway roteia por path/método. Cada Lambda resolve via `ROUTES` e retorna 
 | AuthFunction | services/auth/handler.lambda_handler | POST /auth/check-email, /auth/register (201), /auth/login, /auth/verify-email, /auth/resend-verification, /auth/refresh, /auth/set-password + trigger PreSignUp |
 | ProfileFunction | services/profile/handler.lambda_handler | GET /profile, PUT /profile, GET /me |
 | GarageFunction | services/garage/handler.lambda_handler | GET /garage/current, PUT /garage/current, POST /garage/resolve, POST /garage/link |
-| TrackingFunction | services/tracking/handler.lambda_handler | GET /garage/status, POST /garage/ingest (+ payload IoT direto sem requestContext) |
+| TrackingFunction | services/tracking/handler.lambda_handler | GET /garage/status, POST /garage/ingest |
 
 ## Camadas
 

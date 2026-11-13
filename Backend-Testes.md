@@ -11,7 +11,7 @@ ruff format --check apps/server
 python3 -m pytest apps/server -q
 ```
 
-Referência recente (2026-10-08): **ruff clean, 42 arquivos formatados**, **216 passed**.
+Referência recente (2026-11-12): **ruff clean, 43 arquivos formatados**, **275 passed**.
 
 ## Layout
 
@@ -24,14 +24,13 @@ apps/server/services/auth/
 ├── test_rate_limit.py
 └── test_register_worst_case.py
 apps/server/services/tracking/
-├── conftest.py              # sys.path inclui service dir
 └── test_tracking.py         # patch store.get_table por path do serviço
 apps/server/tests/contract/
 ├── conftest.py
 └── test_contract_services.py
 ```
 
-São **3** `conftest.py` divergentes entre si (sys.path e env stubs) — ver #277.
+Há 1 `conftest.py` central em `apps/server/conftest.py` (sys.path, env stubs e reset do cache da chave).
 
 ## O que cobre
 
@@ -41,7 +40,7 @@ São **3** `conftest.py` divergentes entre si (sys.path e env stubs) — ver #27
 | Register worst-case | validação e-mail, Filter injection, UsernameExists, InvalidPassword, LimitExceeded → 429, política de senha (regex + blocklist), CPF DV Mod11 |
 | Login worst-case | federado, credenciais inválidas, UserNotConfirmed, throttling |
 | Functional | fluxos happy-path das rotas |
-| Tracking | ingest IoT/HTTP, mescla status, patches de `get_table` |
+| Tracking | ingest HTTP com chave, validação, idempotência/replay, consistência e mescla de status |
 | Contrato | shapes backend × tipos mobile (profile, garage, me) |
 
 `services/garage/` e `services/profile/` seguem com **0 testes** (#277).
@@ -60,7 +59,7 @@ São **3** `conftest.py` divergentes entre si (sys.path e env stubs) — ver #27
 | Workflow | O que roda |
 |---|---|
 | `backend-lint.yml` | `ruff check`, `ruff format --check`, detector de comentários via `tokenize` |
-| `backend-tests.yml` | `pytest apps/server` (**249** testes) |
+| `backend-tests.yml` | `pytest apps/server` (**275** testes) |
 | `frontend-lint.yml` | `tsc --noEmit`, `eslint`, `prettier` (mobile) |
 | `frontend-tests.yml` | `jest` (mobile, **68** testes em 6 suítes) |
 | `client-lint.yml` | `tsc --noEmit`, `eslint` (`apps/client`) — criado em 2026-10-23 |

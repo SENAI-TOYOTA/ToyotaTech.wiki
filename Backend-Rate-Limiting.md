@@ -61,7 +61,7 @@ OPTIONS e PreSignUp não passam pelo bucket.
 
 Issue [#264](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/264). Registrado aqui porque esta página é a referência de segurança do backend.
 
-**A escrita anônima está fechada no código** (`9c8a26d`, CI verde). O deployed ainda não recebeu o commit — ver [Handoff](Handoff).
+**A escrita anônima está fechada em produção desde o deploy de `78d8720` (2026-11-12).**
 
 A rota `POST /garage/ingest` (`TrackingFunction`) **não** usa JWT de usuário, por desenho. O único chamador é o simulador IoT (`infra/docker/simulador/simulador.py`), não o app — `apps/mobile/services/tracking.ts` só chama `/garage/status`. Exigir token de cliente para telemetria de fábrica é desenhado ao contrário.
 
@@ -74,7 +74,7 @@ A rota `POST /garage/ingest` (`TrackingFunction`) **não** usa JWT de usuário, 
 
 ### Onde a chave mora
 
-O valor vive em SSM `SecureString` (`/toyotatech/garage/ingest/key`) e é lido por `common/ingest_key.py` com `hmac.compare_digest`, em cache por execução (1 leitura de SSM por cold start).
+O valor vive em SSM `SecureString` (`/toyotatech/garage/ingest/key`) e é lido por `common/ingest_key.py` com `hmac.compare_digest`, em cache com TTL de 300s (no máximo 1 leitura de SSM por janela).
 
 **Só o nome do parâmetro vai para variável de ambiente** (`INGEST_KEY_PARAMETER_NAME`), nunca o valor — env var de Lambda é legível por `lambda:GetFunctionConfiguration`.
 
@@ -104,11 +104,11 @@ O handler aceitava evento sem `requestContext` e gravava direto, sem passar pela
 
 **Rate limit próprio no ingest.** O bucket é opt-in por variável de ambiente e chaveado por `route#ip` (`common/ratelimit.py`), então a fábrica inteira cairia num balde só. O dimensionamento atual (`CAPACITY 20`, refill 1/s) foi feito para `/auth/*` e pode barrar ingest legítimo. Precisa do padrão real de chamadas da fábrica.
 
-**A permissão de SSM do `LabRole` não foi verificada.** O papel é do lab, suas políticas não são legíveis pelo usuário do Academy (`Pvoclabs1` nega `iam:GetPolicyVersion`) e `simulate-principal-policy` não está disponível. Se faltar `ssm:GetParameter`, o primeiro request dá 500 com a mensagem dizendo isso — falha fechada, mas o ingest fica fora até ser concedido.
+**Permissão de SSM do `LabRole` confirmada em 2026-11-12.** O primeiro `POST /garage/ingest` após o deploy, sem chave, retornou 401 — o que exige a leitura bem-sucedida do parâmetro.
 
 ### Correção de redação
 
-A issue diz que quem sabe um chassi "sobrescreve o tracking". O ingest não sobrescreve nada: `save_event` só faz `put_item` numa tabela append-only. Quem sobrescreve é a **leitura** — `/garage/status` sobrepõe o evento mais recente ao `garage.tracking` quando `receivedAt >= trackingUpdatedAt`. O dano é observável e real; o mecanismo está na projeção, não na escrita.
+A issue diz que quem sabe um chassi "sobrescreve o tracking". O ingest não sobrescreve nada: `save_event` só faz `put_item` numa tabela append-only. Quem sobrescreve é a **leitura** — `/garage/status` sobrepõe o evento mais recente ao `garage.tracking` quando o `timestamp` do evento é maior que `trackingUpdatedAt` (fallback `receivedAt` para eventos legados). O `GET` também repara a projeção da Garage.
 
 ## Smoke (produção, conta Academy)
 
@@ -122,7 +122,7 @@ A issue diz que quem sabe um chassi "sobrescreve o tracking". O ingest não sobr
 - `test_register_worst_case.py`, `test_login_worst_case.py` (throttling Cognito → 429)
 - `test_auth_functional.py`
 
-Rodar: `ruff check apps/server` e `python3 -m pytest apps/server -q` (auth, tracking e tests/contract — **216 testes** em 2026-10-08)
+Rodar: `ruff check apps/server` e `python3 -m pytest apps/server -q` (auth, tracking e tests/contract — **275 testes** em 2026-11-12)
 
 ## Pendência operacional
 

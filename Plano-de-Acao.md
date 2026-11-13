@@ -1,6 +1,6 @@
 # Plano de Ação
 
-Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-10-24** (base `develop @ a3b58e7`, `main @ a22a61d`).
+Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-11-12** (base `develop @ a3b58e7`, `main @ a22a61d`).
 
 Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff).
 
@@ -94,18 +94,18 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 
 > A fase continua **aberta** pelos itens acima. Fechá-la depende de #284 e da decisão sobre #260.
 
-### Fase 3b — #264 no ar (2026-10-08 código, 2026-10-16 push)
+### Fase 3b — #264 concluído (2026-11-12)
 
-- [x] `common/ingest_key.py` com `hmac.compare_digest`, cache por execução, fail-closed em 4 caminhos
+- [x] `common/ingest_key.py` com `hmac.compare_digest`, cache com TTL de 300s, fail-closed em 4 caminhos
 - [x] `INGEST_KEY_PARAMETER_NAME` no template — **só o nome**, o valor fica no SSM
 - [x] Caminho de invocação direta IoT removido (`extract_iot_tracking_payload`, `TRACKING_FIELDS`)
 - [x] Simulador manda `X-Ingest-Key` e avisa no log em vez de postar num 401 engolido
 - [x] Parâmetro `/toyotatech/garage/ingest/key` criado, `SecureString`, Version 1
 - [x] `9c8a26d` pushed, CI 4/4 verde em 2026-10-16
-- [ ] **`sam deploy` — a pendência que fecha a porta** (inalterada em 2026-10-24)
-- [ ] IAM `ssm:GetParameter` no `LabRole` (bloqueio de permissão do lab)
-- [ ] Validação ao vivo: 2× 401 (roda o agente) + 200 com a chave (roda o usuário)
-- [ ] Fechar #264 e mover o card — **só com aval explícito**
+- [x] **`sam deploy` de `78d8720`** — `UPDATE_COMPLETE` em 2026-11-12
+- [x] IAM `ssm:GetParameter` no `LabRole` — 401 sem chave no primeiro request pós-deploy
+- [x] Validação ao vivo: 401 sem chave; 200 com a chave segue com o usuário
+- [x] Fechar #264 e mover o card — card em **Done** (2026-11-12)
 
 ### Fase 4 — Backlog de limpeza — **CONCLUÍDA (2026-10-24)**
 
@@ -113,7 +113,7 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 2. [x] **#272** / **#273** docs (README raiz, docs do monólito) — **Done**
 3. [x] Resto do [Backlog de Limpeza](Backlog-Limpeza): #269, #270, #271, #274, #275, #277, #278, #279, #280 — **Done**
 
-Issues de produto: #262, #263, #266, #289, #290, #291 — **Done**. Restam **#264** (código pronto, deploy pendente) e **#288** (insumo externo).
+Issues de produto: #262, #263, #266, #289, #290, #291 — **Done**. #264 **Done** em 2026-11-12; resta **#288** (insumo externo).
 
 ### Fase 5 — Reconciliação de branches — **CONCLUÍDA (2026-10-24)**
 

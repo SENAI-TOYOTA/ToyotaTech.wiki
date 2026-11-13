@@ -26,7 +26,7 @@ Todas com `Layers: CommonLayer` e `Role: LabRole`. Cada handler usa `ROUTES` dic
 - `cognito.py`: `cognito_client` (boto3), `COGNITO_USER_POOL_ID/CLIENT_ID`, `extract_token`, `parse_attributes`, `build_user`, `is_federated`, `link_provider`, `get_user_by_access_token`, `initiate_auth`
 - `cognito_users.py`: `find_by_email` (admin_get_user + list_users Filter com escape de `\` e `"`; sem full scan), `find_local_by_email`, `link_federated_if_needed`
 - `ratelimit.py`: token bucket DynamoDB por `route#ip` (ver [Rate Limiting](Backend-Rate-Limiting))
-- `ingest_key.py`: `require_ingest_key(event)` — chave compartilhada do ingest, lida de SSM `SecureString` com `hmac.compare_digest`, cache por execução, falha fechada
+- `ingest_key.py`: `require_ingest_key(event)` — chave compartilhada do ingest, lida de SSM `SecureString` com `hmac.compare_digest`, cache com TTL de 300s, falha fechada
 - `ddb.py`: `dynamodb_resource`, `get_table(name)`
 
 Sem regra de negócio no layer; sem import cross-service.
@@ -78,7 +78,7 @@ Item legado escrito antes da mudança **não tem** o atributo e fica invisível 
 
 ## Ingest Tracking
 
-`TrackingFunction` aceita `POST /garage/ingest` por HTTP, protegido pela chave `X-Ingest-Key` (ver [Rate Limiting](Backend-Rate-Limiting)). `ingest.coerce_iot_tracking_payload` normaliza os formatos de fábrica; `store` grava em `TrackingTable`; `GET /garage/status` mescla evento mais recente se `receivedAt >= trackingUpdatedAt`. A invocação direta IoT (evento sem `requestContext`) foi removida no `9c8a26d`.
+`TrackingFunction` aceita `POST /garage/ingest` por HTTP, protegido pela chave `X-Ingest-Key` (ver [Rate Limiting](Backend-Rate-Limiting)). `ingest.coerce_iot_tracking_payload` normaliza os formatos de fábrica; `store` grava em `TrackingTable`; `GET /garage/status` mescla o evento mais recente se o `timestamp` do evento for maior que `trackingUpdatedAt` (fallback `receivedAt` para eventos legados) e repara a projeção da Garage. A invocação direta IoT (evento sem `requestContext`) foi removida no `9c8a26d`.
 
 ## Legado
 

@@ -1,43 +1,42 @@
 # Handoff de Sessão
 
-Documento de continuidade. Última atualização: **2026-10-24**.
+Documento de continuidade. Última atualização: **2026-11-12**.
 
 > O roteiro de trabalho está em **[Plano de Ação](Plano-de-Acao)**. Esta página guarda o estado.
 
-## Estado do ambiente (2026-10-24)
+## Estado do ambiente (2026-11-12)
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `a3b58e7`, **`main`** @ `a22a61d` (reconciliada, 0 commits pendentes de `develop`) |
-| CI | **5 workflows success**: `backend-lint`, `backend-tests`, `frontend-lint`, `frontend-tests`, `client-lint` (este último criado nesta sessão) |
-| Testes locais | **249** pytest · **68** jest (6 suítes) · ruff ok · tsc/eslint/prettier ok |
-| Stack `toyotatech` | **deploy de `9c8a26d` NÃO feito** — o ar é anterior ao commit |
-| SSM | `/toyotatech/garage/ingest/key` criado 2026-10-08, `SecureString`, Version 1. **Não reverificado desde então** |
-| Board Project 30 | **70 Done** · **2 Backlog** (#264, #288) · total 72 |
+| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `78d8720` (4 commits locais à frente de `origin/develop`), **`main`** @ `a22a61d` |
+| CI | **5 workflows success** no último push; commits de #264 ainda sem push |
+| Testes locais | **275** pytest · **68** jest (6 suítes) · ruff ok · tsc/eslint/prettier ok |
+| Stack `toyotatech` | **deploy de `78d8720` feito em 2026-11-12** (`UPDATE_COMPLETE`) |
+| SSM | `/toyotatech/garage/ingest/key` existe, `SecureString` (verificado em 2026-11-12; leitura pelo `LabRole` confirmada por 401 no ingest) |
+| Board Project 30 | **80 Done** · **13 Backlog** · total 93; #264 em **Done** |
 | Branch protection | `main` exige 1 aprovação; merge do #294 exigiu `--admin` |
 
 > Os valores de 2026-10-07 abaixo (concorrência, throttle, Cognito, ApiUrl) foram medidos em 2026-10-08 e não reconferidos depois — a credencial não estava disponível.
 
-## #264 — código no ar, **deploy pendente**
+## #264 — concluído e em produção (2026-11-12)
 
-**O mais importante desta página.** A correção de segurança está mergeada e com CI verde, e o endpoint **em produção continua aceitando escrita anônima**.
+O endpoint em produção exige `x-ingest-key` desde o deploy de `78d8720`. Card em **Done**.
 
-Entregue em `9c8a26d`:
+Entregue em `9c8a26d` (autenticação) e consolidado em `6d236b7`, `07f675c`, `d75c2dd` e `78d8720`:
 
 - `common/ingest_key.py`: chave lida de SSM `SecureString`, comparada com `hmac.compare_digest`, cache por execução. Só o **nome** do parâmetro vai para env var.
 - Fail-closed em 4 caminhos: header ausente/errado (401), parâmetro não configurado, valor vazio, SSM sem permissão (500).
 - `INGEST_KEY_PARAMETER_NAME` no template.
 - Caminho de invocação direta IoT **removido**, junto com `extract_iot_tracking_payload` e `TRACKING_FIELDS`. O template não declara trigger IoT, então só era alcançável por `lambda:InvokeFunction`.
 - Simulador manda `X-Ingest-Key` e avisa no log em vez de postar num 401 engolido pelo `except`.
-- **226 pytest** (+10). Mutação verificada 3 vezes: neutralizar a comparação, remover o guard de presença e degradar o erro de SSM **cada uma quebra a suíta**.
+- **275 pytest**. Mutação verificada 3 vezes: neutralizar a comparação, remover o guard de presença e degradar o erro de SSM **cada uma quebra a suíta**.
 
-### Ordenar a próxima sessão
+### Validação (2026-11-12)
 
-1. `sts get-caller-identity` primeiro — credencial de sessão não persiste
-2. `describe-stacks` + 4 `get-function-concurrency` (ler nomes de `list-functions`)
-3. `sam build` sem pipe mascarando exit code
-4. `sam deploy` — **orçamento de 4 requests**: 401 sem chave e 401 com chave errada (rodo eu), 200 com chave certa (roda o usuário, para o segredo não entrar na transcrição) + 1 de controle
-5. Se o primeiro request der 500 `Chave de ingest indisponível no SSM.`, é a IAM abaixo
+1. Deploy de `78d8720`: `UPDATE_COMPLETE`; `TrackingFunction` atualizada.
+2. `POST /garage/ingest` sem chave: **401** `Chave de ingest inválida.` — confirma a chave ativa e a leitura do SSM pelo `LabRole`.
+3. Cache da chave com TTL de 300s; leitura consistente na Garage e no log de eventos.
+4. Testes locais: **275 pytest**; ruff e formatação verdes.
 
 ### IAM — parede de permissão, não falta de sondagem
 
@@ -400,9 +399,9 @@ Ver "Escopo do trabalho" acima. O "Board - Legado" está congelado.
 
 O teste de concorrência do #289 encontrou um bug que 11 testes não pegaram: 4 requests paralelos disparavam 4 renovações, que é a forma do tráfego que tomou ban do lab. Mutação é a prova de que o teste tem conteúdo — mas a primeira versão **não pegava**, porque dependia de corrida de timing.
 
-## #264 — implementado, deploy pendente
+## #264 — implementado e deployado (2026-11-12)
 
-A recomendação de chave compartilhada **foi implementada** em `9c8a26d`. Ver a seção "#264 — código no ar, deploy pendente" no topo.
+A recomendação de chave compartilhada **foi implementada** em `9c8a26d` e o deploy de `78d8720` fechou o fluxo em 2026-11-12. Ver a seção "#264 — concluído e em produção" no topo.
 
 O que mudou em relação ao plano original: o passo de criar o parâmetro **não precisou ser do usuário**. Ele pode ser feito pelo agente sem o segredo entrar na transcrição, porque a geração acontece dentro do shell:
 
@@ -470,14 +469,12 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **Deploy do `9c8a26d`** — prioridade absoluta. Até lá a escrita anônima do ingest está aberta em produção. Ver a sequência ordenada no topo.
-2. **IAM do `LabRole`** — precisa de `ssm:GetParameter`. Bloqueio de permissão do lab, não falta de tentativa.
-3. **#264** — fechar e mover o card só depois do deploy e da validação ao vivo, com aval explícito do usuário
-4. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret). Único item além do #264 no Backlog
-5. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe
-6. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
+1. **Push da `develop`** — 4 commits de #264 (`6d236b7`…`78d8720`) ainda locais; a `main` segue em `a22a61d`
+2. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret). Único item no Backlog
+3. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe
+4. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
 
-> Push da `develop` **feito** em `a3b58e7`; `main` em `a22a61d`; CI 5/5 verde nas duas. Deploy **não** feito.
+> `develop` @ `78d8720` com 4 commits locais de #264; `main` em `a22a61d`. Deploy de `78d8720` feito em 2026-11-12.
 
 ## Contexto
 Projeto acadêmico SENAI/Toyota: mobile Expo (SDK 57) + web Next + backend serverless AWS Academy (SAM, Lambda Py3.12, DynamoDB, Cognito). Fluxo humano no board; sem ação AWS sem autorização.

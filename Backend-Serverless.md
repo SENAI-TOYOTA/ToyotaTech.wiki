@@ -43,7 +43,7 @@ Handlers usam dict `ROUTES` + `ApiError`. Sem import entre `services/*`.
 | GET/PUT | `/garage/current` | 200 |
 | POST | `/garage/resolve`, `/garage/link` | 200 |
 | GET | `/garage/status` | 200 |
-| POST | `/garage/ingest` | 200 (exige `X-Ingest-Key`; sem chave 401) |
+| POST | `/garage/ingest` | 200 (exige `X-Ingest-Key`; sem chave 401; payload inválido 400; acima de 16KB 413) |
 
 OPTIONS → 204 no handler; CORS de fato gerenciado pelo **HTTP API** (`CorsConfiguration`).
 
@@ -67,7 +67,7 @@ CORS no Lambda é sobrescrito pelo API Gateway. `ExposeHeaders: [Retry-After]` p
 | ProfilesTable | `userId` | Perfil |
 | GarageTable | `userId` + GSI `chassi-index` | Veículo/documentos do usuário. O índice existe para o ingest localizar por chassi sem varrer a tabela |
 | PurchasesTable | `purchaseId` + 4 GSIs | Pedidos (email, cpf, orderId, userId) |
-| TrackingTable | `vehicleId` + `timestamp` | Eventos IoT de produção |
+| TrackingTable | `vehicleId` + `timestamp` | Eventos IoT de produção; `put_item` condicional por timestamp |
 
 ## Cognito
 

@@ -7,10 +7,12 @@
 3. Existe → `login.tsx` | Não existe → `register.tsx`
 4. Registro: `register` POST /auth/register (201) → Cognito `sign_up`, OTP por email
 5. `verifyEmail` POST /auth/verify-email (código 6 dígitos)
-6. Login: `login` POST /auth/login → `initiate_auth` (USER_PASSWORD_AUTH)
+6. Auto-login: a senha fica em holder de memória de leitura única (`services/pendingRegistration.ts`) entre `register` e `verify-email`; após o OTP o app chama `login` POST /auth/login → `initiate_auth` (USER_PASSWORD_AUTH) e aplica a sessão. Se o holder não existir (app reiniciado) ou o login falhar, cai em `login.tsx`.
 7. Tokens salvos em SecureStore
 8. `fetchMe` GET /me (ProfileFunction)
 9. Perfil incompleto (`needsProfile`) → `profile-setup.tsx`
+
+> **Auto-login pós-OTP (2026-11-13, #296):** o backend continua sem emitir tokens no `/auth/verify-email` — o Cognito não permite. A senha nunca é persistida nem trafega por params de rota; o holder é limpo ao consumir.
 
 ## Fluxo Google (PKCE)
 

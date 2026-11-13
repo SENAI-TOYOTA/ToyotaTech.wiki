@@ -25,6 +25,16 @@
 
 Todas sujeitas a rate limit por IP+rota (ver [Rate Limiting](Backend-Rate-Limiting)).
 
+### pendingRegistration.ts - Senha efêmera do cadastro
+
+| Função | Papel |
+|---|---|
+| `setPendingRegistrationPassword(password)` | grava a senha em memória após o `register` |
+| `consumePendingRegistrationPassword()` | lê e limpa (leitura única) no `verify-email` |
+| `clearPendingRegistrationPassword()` | descarta o valor em falha/abandono |
+
+Não há persistência nem tráfego por params de rota. Usado pelo auto-login pós-OTP (#296).
+
 ## garage.ts - Garagem
 
 | Função | Endpoint | Método | Lambda |
@@ -32,6 +42,8 @@ Todas sujeitas a rate limit por IP+rota (ver [Rate Limiting](Backend-Rate-Limiti
 | `fetchGarageCurrent(token)` | /garage/current | GET | GarageFunction |
 | `resolveGarage(token)` | /garage/resolve | POST | GarageFunction |
 | `linkGaragePurchase(token, ...)` | /garage/link | POST | GarageFunction |
+
+`GarageFinancing` inclui `boletoBarcode?: string` (47 dígitos) desde #308; a tela `/boleto` consome o campo e formata a linha digitável.
 
 ## profile.ts - Perfil
 

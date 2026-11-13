@@ -64,10 +64,12 @@ CORS no Lambda é sobrescrito pelo API Gateway. `ExposeHeaders: [Retry-After]` p
 | Tabela | Chave | Uso |
 |---|---|---|
 | AuthRateLimitTable | `pk` HASH, TTL `ttl` | Bucket de tokens rate limit (`route#ip`) |
-| ProfilesTable | `userId` | Perfil |
+| ProfilesTable | `userId` | Perfil e reservas de CPF (`userId = cpf#<cpf>`, com `ownerUserId`) |
 | GarageTable | `userId` + GSI `chassi-index` | Veículo/documentos do usuário. O índice existe para o ingest localizar por chassi sem varrer a tabela |
 | PurchasesTable | `purchaseId` + 4 GSIs | Pedidos (email, cpf, orderId, userId) |
 | TrackingTable | `vehicleId` + `timestamp` | Eventos IoT de produção; `put_item` condicional por timestamp |
+
+> **Unicidade de CPF (2026-11-13, #295):** a reserva é um item `cpf#<cpf>` na ProfilesTable, gravado com `PutItem` condicional; colisão retorna 409. A gravação do perfil é seguida de liberação compensatória se falhar. Leitores atuais usam `get_item` por `userId`; qualquer `scan` futuro deve filtrar o prefixo `cpf#`.
 
 ## Cognito
 

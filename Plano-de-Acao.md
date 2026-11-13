@@ -107,13 +107,22 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 - [x] Validação ao vivo: 401 sem chave; 200 com a chave segue com o usuário
 - [x] Fechar #264 e mover o card — card em **Done** (2026-11-12)
 
+### Fase 3c — Wave 1 do backlog (2026-11-13) — **EM REVISÃO**
+
+- [x] **#295** unicidade de CPF — `0c04e05`; reserva `cpf#<cpf>` + liberação compensatória
+- [x] **#296** auto-login pós-OTP — `aea6f05`; holder em memória no mobile
+- [x] **#308** boleto — `ee77cae`; `boletoBarcode` + rota `/boleto`
+- [x] Merge sequencial em `develop` e push — `ee77cae`; CI 5/5
+- [ ] Revisão do Senhor para mover #295, #296 e #308 a **Done**
+- [ ] Wave 2 — #303–#307, #310–#312, #313; #288 segue bloqueado por insumo externo
+
 ### Fase 4 — Backlog de limpeza — **CONCLUÍDA (2026-10-24)**
 
 1. [x] **#276** pytest no CI + cobertura de `apps/client` — **Done**; `client-lint.yml` criado em `e4bef36`
 2. [x] **#272** / **#273** docs (README raiz, docs do monólito) — **Done**
 3. [x] Resto do [Backlog de Limpeza](Backlog-Limpeza): #269, #270, #271, #274, #275, #277, #278, #279, #280 — **Done**
 
-Issues de produto: #262, #263, #266, #289, #290, #291 — **Done**. #264 **Done** em 2026-11-12; resta **#288** (insumo externo).
+Issues de produto: #262, #263, #266, #289, #290, #291 — **Done**. #264 **Done** em 2026-11-12. Backlog atual: **#288** (insumo externo) e os 9 cards de produto da Wave 2.
 
 ### Fase 5 — Reconciliação de branches — **CONCLUÍDA (2026-10-24)**
 

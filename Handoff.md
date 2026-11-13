@@ -1,6 +1,6 @@
 # Handoff de Sessão
 
-Documento de continuidade. Última atualização: **2026-11-12**.
+Documento de continuidade. Última atualização: **2026-11-13**.
 
 > O roteiro de trabalho está em **[Plano de Ação](Plano-de-Acao)**. Esta página guarda o estado.
 
@@ -8,12 +8,12 @@ Documento de continuidade. Última atualização: **2026-11-12**.
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `7a1b71b` (5 commits locais à frente de `origin/develop`), **`main`** @ `a22a61d` |
-| CI | **5 workflows success** no último push; commits de #264 ainda sem push |
-| Testes locais | **275** pytest · **68** jest (6 suítes) · ruff ok · tsc/eslint/prettier ok |
+| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `ee77cae`, sincronizado com `origin/develop`; **`main`** @ `a22a61d` |
+| CI | **5 workflows success** em `ee77cae` |
+| Testes locais | **282** pytest · **108** jest (12 suítes) · ruff ok · tsc/eslint/prettier ok |
 | Stack `toyotatech` | **deploy de `78d8720` feito em 2026-11-12** (`UPDATE_COMPLETE`) |
 | SSM | `/toyotatech/garage/ingest/key` existe, `SecureString` (verificado em 2026-11-12; leitura pelo `LabRole` confirmada por 401 no ingest) |
-| Board Project 30 | **80 Done** · **13 Backlog** · total 93; #264 em **Done** |
+| Board Project 30 | **80 Done** · **3 In Review** · **10 Backlog** · total 93; #264 em **Done** |
 | Branch protection | `main` exige 1 aprovação; merge do #294 exigiu `--admin` |
 
 > Os valores de 2026-10-07 abaixo (concorrência, throttle, Cognito, ApiUrl) foram medidos em 2026-10-08 e não reconferidos depois — a credencial não estava disponível.
@@ -43,6 +43,32 @@ Entregue em `9c8a26d` (autenticação) e consolidado em `6d236b7`, `07f675c`, `d
 `LabRole` não tem política inline; tem 3 `VocLabPolicy` gerenciadas do Academy, **ilegíveis**: `Pvoclabs1` nega `iam:GetPolicyVersion` explicitamente. `simulate-principal-policy` também indisponível. Não é sondável — a permissão precisa ser concedida pelo usuário.
 
 O **usuário** `voclabs` tem `ssm:GetParameter` (provado: pedir o inexistente devolve `ParameterNotFound`, não `AccessDenied`). Isso **não** prova o `LabRole`, que é identidade diferente.
+
+## Wave 1 — #295, #296, #308 (2026-11-13)
+
+Três lanes paralelas em worktrees, merge sequencial em `develop` e push `ee77cae`. CI 5/5 verde.
+
+| Card | Commit | Entrega |
+|---|---|---|
+| #295 | `0c04e05` | Reserva de CPF `cpf#<cpf>` na ProfilesTable com `ownerUserId`; `PutItem` condicional + liberação compensatória; 409 em colisão |
+| #296 | `aea6f05` | Auto-login após OTP via holder de memória de leitura única; fallback para login; backend intacto |
+| #308 | `ee77cae` | `boletoBarcode` determinístico + rota `/boleto` in-app; linha digitável selecionável e `Share` |
+
+### #295 — decisão técnica
+
+`TransactWriteItems` foi descartado: o `moto` aceita valores nativos no `Item`, enquanto o botocore/AWS real exige `AttributeValue` (`{"S": ...}`); não há payload que passe nos dois. A solução final é a alternativa prevista no card — `PutItem` condicional da reserva + `delete` compensatório quando o perfil não é gravado. A reserva é idempotente para o mesmo `ownerUserId`.
+
+Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais usam `get_item`; qualquer `scan` futuro precisa filtrar o prefixo.
+
+### Estado dos cards
+
+#295, #296 e #308 em **In Review**. `Done` somente após revisão do Senhor sem alterações pendentes.
+
+### Pendências conhecidas
+
+- #295: CPFs legados já duplicados exigem remediação manual; o primeiro a salvar mantém a reserva.
+- #308: garagens persistidas antes do campo não têm `boletoBarcode` e exibem "Boleto indisponível".
+- Wave 2 (#303–#307, #310–#312, #313) e #288 permanecem no Backlog.
 
 ## Erros meus nesta sessão, para não repetir
 
@@ -469,12 +495,13 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **Push da `develop`** — 5 commits de #264 (`6d236b7`…`7a1b71b`) ainda locais; a `main` segue em `a22a61d`
-2. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret). Único item no Backlog
-3. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe
-4. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
+1. **Revisão da Wave 1** — #295, #296 e #308 estão em `In Review`; `Done` só após revisão sem alterações.
+2. **Wave 2** — #303–#307 (documentos), #310–#312 (conteúdo) e #313 (recall), em lanes sequenciais.
+3. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret); bloqueado por insumo externo e ação AWS.
+4. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe.
+5. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
 
-> `develop` @ `7a1b71b` com 5 commits locais de #264; `main` em `a22a61d`. Deploy de `78d8720` feito em 2026-11-12.
+> `develop` @ `ee77cae`; CI 5/5. Deploy de `78d8720` feito em 2026-11-12. Nenhuma ação AWS nesta sessão.
 
 ## Contexto
 Projeto acadêmico SENAI/Toyota: mobile Expo (SDK 57) + web Next + backend serverless AWS Academy (SAM, Lambda Py3.12, DynamoDB, Cognito). Fluxo humano no board; sem ação AWS sem autorização.

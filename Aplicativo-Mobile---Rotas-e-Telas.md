@@ -4,7 +4,7 @@
 
 ```
 Não autenticado → (auth)/index.tsx → login ou register
-Register → verify-email → login
+Register → verify-email → (auto-login) home/profile-setup
 Google OAuth (PKCE) → tokens → fetchMe → profile-setup? → home
 Autenticado sem perfil (fullName/birthDate/cpf incompleto) → /profile-setup → /home
 Autenticado com perfil → (tabs)/home
@@ -33,6 +33,7 @@ Guards: `isAuthenticated`, `isInAuthGroup`, `isInProfileSetup`, `needsProfile` c
 ### `(auth)/verify-email.tsx`
 - OTP 6 dígitos (react-native-otp-entry)
 - Botões Verificar (`verifyEmail`) e Reenviar (`resendVerification`)
+- Sucesso → auto-login com a senha efêmera em memória; sem ela, fallback para login com o e-mail
 
 ## Telas Autenticadas `(tabs)/` (bottom tabs)
 
@@ -47,7 +48,7 @@ _Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notifi
 ### `(tabs)/financing.tsx`
 - Card veículo, badge "12 / 60" parcelas
 - Contrato: banco, valor, vencimento
-- Botão "2ª via do boleto"
+- Botão "Acessar boleto" → `/boleto` (linha digitável e compartilhar); desabilitado com motivo quando indisponível
 
 ### `(tabs)/vehicle-management.tsx`
 - Documentos: Nota fiscal, CRLV-e, Garantia, Manual, Plano revisões
@@ -72,6 +73,12 @@ _Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notifi
 - Timeline: Início → Pintura → Montagem → Embarque → Trânsito → Entrega
 - Status: completed / current / pending
 - Dados reais via `tracking.ts#fetchTrackingStatus` — GET /garage/status (TrackingFunction mescla GarageTable + TrackingTable). **Não há mock**: chama a API real.
+
+### `boleto.tsx`
+- Rota fora das abas (Stack raiz), aberta pelo financiamento
+- Banco, contrato, parcela e vencimento; linha digitável selecionável
+- Compartilhar via `Share` nativo; sem PDF externo e sem dependência nova
+- Estados de skeleton, indisponível e erro
 
 ### `notifications.tsx`
 - Modal full-screen placeholder (caixa de entrada vazia)

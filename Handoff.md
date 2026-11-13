@@ -8,7 +8,7 @@ Documento de continuidade. Última atualização: **2026-11-12**.
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `78d8720` (4 commits locais à frente de `origin/develop`), **`main`** @ `a22a61d` |
+| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `7a1b71b` (5 commits locais à frente de `origin/develop`), **`main`** @ `a22a61d` |
 | CI | **5 workflows success** no último push; commits de #264 ainda sem push |
 | Testes locais | **275** pytest · **68** jest (6 suítes) · ruff ok · tsc/eslint/prettier ok |
 | Stack `toyotatech` | **deploy de `78d8720` feito em 2026-11-12** (`UPDATE_COMPLETE`) |
@@ -469,12 +469,12 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **Push da `develop`** — 4 commits de #264 (`6d236b7`…`78d8720`) ainda locais; a `main` segue em `a22a61d`
+1. **Push da `develop`** — 5 commits de #264 (`6d236b7`…`7a1b71b`) ainda locais; a `main` segue em `a22a61d`
 2. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret). Único item no Backlog
 3. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe
 4. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
 
-> `develop` @ `78d8720` com 4 commits locais de #264; `main` em `a22a61d`. Deploy de `78d8720` feito em 2026-11-12.
+> `develop` @ `7a1b71b` com 5 commits locais de #264; `main` em `a22a61d`. Deploy de `78d8720` feito em 2026-11-12.
 
 ## Contexto
 Projeto acadêmico SENAI/Toyota: mobile Expo (SDK 57) + web Next + backend serverless AWS Academy (SAM, Lambda Py3.12, DynamoDB, Cognito). Fluxo humano no board; sem ação AWS sem autorização.

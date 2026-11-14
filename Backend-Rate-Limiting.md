@@ -122,7 +122,7 @@ A issue diz que quem sabe um chassi "sobrescreve o tracking". O ingest não sobr
 - `test_register_worst_case.py`, `test_login_worst_case.py` (throttling Cognito → 429)
 - `test_auth_functional.py`
 
-Rodar: `ruff check apps/server` e `python3 -m pytest apps/server -q` (auth, tracking e tests/contract — **275 testes** em 2026-11-12)
+Rodar: `ruff check apps/server` e `python3 -m pytest apps/server -q` (auth, tracking e tests/contract — **284 testes** em 2026-11-13)
 
 ## Pendência operacional
 

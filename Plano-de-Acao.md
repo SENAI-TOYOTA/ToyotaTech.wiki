@@ -1,23 +1,23 @@
 # Plano de Ação
 
-Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-11-12** (base `develop @ a3b58e7`, `main @ a22a61d`).
+Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-11-13** (base `develop @ d781d86`, `main @ a22a61d`).
 
-Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff).
+Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff). As fases abaixo preservam o histórico; o estado corrente fica no Handoff e na seção 1.
 
-## 1. Estado de partida (2026-09-29) — atualizado em 2026-10-07
+## 1. Estado atual (2026-11-13)
 
 | Item | Estado |
 |---|---|
-| `develop` / `main` | `a3b58e7` / `a22a61d`, sincronizados, árvore limpa |
+| `develop` / `main` | `d781d86` / `a22a61d`, sincronizados, árvore limpa |
 | CI | 5 workflows **success** (inclui `client-lint`) |
-| Qualidade backend | `ruff check` ✓ · `ruff format --check` (43) ✓ · detector comments ✓ · **249 pytest** ✓ |
-| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **68 jest** ✓ |
-| Deploy do HEAD | **não feito** — o ar é anterior ao `9c8a26d` |
-| Lab AWS | **ativo** — conta `886885695506`, `us-east-1` |
+| Qualidade backend | `ruff check` ✓ · `ruff format --check` (43) ✓ · detector comments ✓ · **284 pytest** ✓ |
+| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **112 jest** em 12 suítes ✓ |
+| Deploy do HEAD | **não feito** — o ar está em `78d8720`; `develop` em `d781d86` |
+| Lab AWS | **sem credencial ativa nesta sessão** — ver Handoff |
 | Credenciais | só via `export` na MESMA chamada (não persistem) |
 | `~/.aws/credentials` | guarda credencial antiga; **escrita negada** no ambiente |
-| Stack `toyotatech` | **`UPDATE_COMPLETE`** — 2 deploys em 2026-10-07, sem rollback |
-| Docker / `moto` | indisponíveis | Chromium headless disponível |
+| Stack `toyotatech` | **`UPDATE_COMPLETE`** no deploy de `78d8720` (2026-11-12), sem rollback |
+| Docker / `moto` | Docker indisponível; `moto` instalado | Chromium headless disponível |
 
 ### Cards alterados em 2026-10-07
 

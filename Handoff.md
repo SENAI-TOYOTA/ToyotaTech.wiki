@@ -29,14 +29,14 @@ Entregue em `9c8a26d` (autenticação) e consolidado em `6d236b7`, `07f675c`, `d
 - `INGEST_KEY_PARAMETER_NAME` no template.
 - Caminho de invocação direta IoT **removido**, junto com `extract_iot_tracking_payload` e `TRACKING_FIELDS`. O template não declara trigger IoT, então só era alcançável por `lambda:InvokeFunction`.
 - Simulador manda `X-Ingest-Key` e avisa no log em vez de postar num 401 engolido pelo `except`.
-- **275 pytest**. Mutação verificada 3 vezes: neutralizar a comparação, remover o guard de presença e degradar o erro de SSM **cada uma quebra a suíta**.
+- **275 pytest** na época (284 hoje). Mutação verificada 3 vezes: neutralizar a comparação, remover o guard de presença e degradar o erro de SSM **cada uma quebra a suíta**.
 
 ### Validação (2026-11-12)
 
 1. Deploy de `78d8720`: `UPDATE_COMPLETE`; `TrackingFunction` atualizada.
 2. `POST /garage/ingest` sem chave: **401** `Chave de ingest inválida.` — confirma a chave ativa e a leitura do SSM pelo `LabRole`.
 3. Cache da chave com TTL de 300s; leitura consistente na Garage e no log de eventos.
-4. Testes locais: **275 pytest**; ruff e formatação verdes.
+4. Testes locais: **275 pytest** na época (284 hoje); ruff e formatação verdes.
 
 ### IAM — parede de permissão, não falta de sondagem
 
@@ -63,6 +63,8 @@ Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais u
 ### Estado dos cards
 
 #295, #296 e #308 em **Done**, issues fechadas após a auditoria de segurança e a revalidação dos gates.
+
+> Project 30 verificado via GraphQL em 2026-11-13: os três itens estão com `Status=Done`, `isArchived=false` e as issues `CLOSED`. Se a view não exibir, atualizar a página do board.
 
 ### Pendências conhecidas
 

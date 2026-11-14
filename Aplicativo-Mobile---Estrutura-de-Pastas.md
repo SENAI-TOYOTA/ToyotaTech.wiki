@@ -16,11 +16,13 @@ apps/mobile/
 │   │   └── profile.tsx
 │   ├── profile-setup.tsx
 │   ├── tracking.tsx              # timeline produção (Stack raiz)
+│   ├── boleto.tsx                # boleto in-app (Stack raiz)
 │   └── notifications.tsx
-├── components/                   # Logo.tsx, ui/Button, TextInput, SocialButton, ScreenSectionHeader
+├── components/                   # Logo.tsx, ui/Button, Card, Badge, Skeleton, Screen, TextField, SocialButton
 ├── contexts/AuthContext.tsx      # SecureStore session
-├── services/                     # api.ts (HTTP única), auth, garage, profile, tracking, sessionStorage, sessionStore
+├── services/                     # api.ts (HTTP única), auth, garage, profile, tracking, sessionStorage, sessionStore, pendingRegistration
 ├── types/                        # auth, garage, tracking, profile
+├── __tests__/                    # jest: design system, sessão, tracking, garage, format, pendingRegistration
 ├── theme.ts
 └── profileValidation.ts
 

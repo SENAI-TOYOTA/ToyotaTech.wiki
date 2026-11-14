@@ -11,7 +11,7 @@ ruff format --check apps/server
 python3 -m pytest apps/server -q
 ```
 
-Referência recente (2026-11-12): **ruff clean, 43 arquivos formatados**, **275 passed**.
+Referência recente (2026-11-13): **ruff clean, 43 arquivos formatados**, **284 passed**.
 
 ## Layout
 
@@ -43,7 +43,7 @@ Há 1 `conftest.py` central em `apps/server/conftest.py` (sys.path, env stubs e 
 | Tracking | ingest HTTP com chave, validação, idempotência/replay, consistência e mescla de status |
 | Contrato | shapes backend × tipos mobile (profile, garage, me) |
 
-`services/garage/` e `services/profile/` seguem com **0 testes** (#277).
+`services/auth`, `services/garage`, `services/profile` e `services/tracking` têm suítes próprias; `tests/contract` cobre os shapes.
 
 ## Convenções
 
@@ -59,9 +59,9 @@ Há 1 `conftest.py` central em `apps/server/conftest.py` (sys.path, env stubs e 
 | Workflow | O que roda |
 |---|---|
 | `backend-lint.yml` | `ruff check`, `ruff format --check`, detector de comentários via `tokenize` |
-| `backend-tests.yml` | `pytest apps/server` (**275** testes) |
+| `backend-tests.yml` | `pytest apps/server` (**284** testes) |
 | `frontend-lint.yml` | `tsc --noEmit`, `eslint`, `prettier` (mobile) |
-| `frontend-tests.yml` | `jest` (mobile, **68** testes em 6 suítes) |
+| `frontend-tests.yml` | `jest` (mobile, **112** testes em 12 suítes) |
 | `client-lint.yml` | `tsc --noEmit`, `eslint` (`apps/client`) — criado em 2026-10-23 |
 
 Gate antes de push: ruff + pytest no backend, tsc + eslint + prettier + jest no mobile, tsc + eslint no client.

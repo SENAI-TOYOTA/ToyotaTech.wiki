@@ -69,7 +69,7 @@ CORS no Lambda é sobrescrito pelo API Gateway. `ExposeHeaders: [Retry-After]` p
 | PurchasesTable | `purchaseId` + 4 GSIs | Pedidos (email, cpf, orderId, userId) |
 | TrackingTable | `vehicleId` + `timestamp` | Eventos IoT de produção; `put_item` condicional por timestamp |
 
-> **Unicidade de CPF (2026-11-13, #295):** a reserva é um item `cpf#<cpf>` na ProfilesTable, gravado com `PutItem` condicional; colisão retorna 409. A liberação compensatória só ocorre em falha condicional definitiva em que o perfil não ficou com o CPF alvo; falhas transientes preservam a reserva. O backfill de 2026-11-13 criou reservas para os perfis existentes e encontrou 1 duplicidade legada (2 perfis com o mesmo CPF). Leitores atuais usam `get_item` por `userId`; qualquer `scan` futuro deve filtrar o prefixo `cpf#`.
+> **Unicidade de CPF (2026-11-13, #295):** a reserva é um item `cpf#<cpf>` na ProfilesTable, gravado com `PutItem` condicional; colisão retorna 409. A liberação compensatória só ocorre em falha condicional definitiva em que o perfil não ficou com o CPF alvo; falhas transientes preservam a reserva. O backfill de 2026-11-13 encontrou 1 duplicidade legada; os 2 perfis e a reserva foram removidos, mantendo as contas Cognito. Leitores atuais usam `get_item` por `userId`; qualquer `scan` futuro deve filtrar o prefixo `cpf#`.
 
 ## Cognito
 

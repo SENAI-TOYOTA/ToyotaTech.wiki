@@ -58,7 +58,7 @@ Três lanes paralelas em worktrees, merge sequencial em `develop`, auditoria de 
 
 `TransactWriteItems` foi descartado: o `moto` aceita valores nativos no `Item`, enquanto o botocore/AWS real exige `AttributeValue` (`{"S": ...}`); não há payload que passe nos dois. A solução final é a alternativa prevista no card — `PutItem` condicional da reserva + `delete` compensatório apenas em falha condicional definitiva em que o perfil não ficou com o CPF alvo. A condição do perfil aceita `cpf = :target_cpf`, o que fecha a corrida de duas requisições do mesmo usuário. Falhas transientes preservam a reserva. O `PUT /profile` passou a usar o token bucket (`RATE_LIMIT_TABLE_NAME`) para reduzir enumeração de CPF.
 
-Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais usam `get_item`; qualquer `scan` futuro precisa filtrar o prefixo. O backfill de 2026-11-13 criou 1 reserva para 2 perfis com CPF e encontrou 1 duplicidade legada (CPF final `9899`), ainda pendente de decisão.
+Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais usam `get_item`; qualquer `scan` futuro precisa filtrar o prefixo. O backfill de 2026-11-13 encontrou 1 duplicidade legada (CPF final `9899`); em 2026-11-13 os dois perfis e a reserva foram removidos, com as contas Cognito preservadas.
 
 ### Estado dos cards
 
@@ -68,7 +68,7 @@ Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais u
 
 ### Pendências conhecidas
 
-- #295: duplicidade legada de CPF (2 perfis, final `9899`) exige decisão de qual conta é legítima.
+- #295: duplicidade legada removida (2 perfis + reserva); contas Cognito preservadas.
 - #296: fluxo de tela coberto em Jest, mas não exercitado em aparelho/web contra Cognito real.
 - #308: aviso de demonstração e backfill aplicados; falta validação visual no aparelho.
 - Wave 2 (#303–#307, #310–#312, #313) e #288 permanecem no Backlog.
@@ -498,7 +498,7 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **Concluir a Wave 1** — #295, #296 e #308 seguem em `In Progress`; falta decidir a duplicidade de CPF e validar o app em aparelho/web.
+1. **Concluir a Wave 1** — #295, #296 e #308 seguem em `In Progress`; falta validar o app em aparelho/web.
 2. **Wave 2** — #303–#307 (documentos), #310–#312 (conteúdo) e #313 (recall), em lanes sequenciais.
 3. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret); bloqueado por insumo externo e ação AWS.
 4. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe.

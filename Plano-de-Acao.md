@@ -114,7 +114,8 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 - [x] **#308** boleto — `ee77cae` + `d781d86` + `de512ba`; backfill, aviso e testes de tela
 - [x] Merge sequencial, auditoria, correções finais e deploy — `3b89c74`, `UPDATE_COMPLETE`
 - [ ] Cards #295, #296 e #308 permanecem em **In Progress** por decisão do Senhor
-- [ ] Duplicidade legada de CPF (2 perfis, final `9899`) e validação em aparelho/web
+- [x] Duplicidade legada de CPF removida (2 perfis + reserva); contas preservadas
+- [ ] Validação em aparelho/web
 - [ ] Wave 2 — #303–#307, #310–#312, #313; #288 segue bloqueado por insumo externo
 
 ### Fase 4 — Backlog de limpeza — **CONCLUÍDA (2026-10-24)**

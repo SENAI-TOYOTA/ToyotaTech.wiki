@@ -13,7 +13,7 @@ Documento de continuidade. Última atualização: **2026-11-13**.
 | Testes locais | **284** pytest · **112** jest (12 suítes) · ruff ok · tsc/eslint/prettier ok |
 | Stack `toyotatech` | **deploy de `78d8720` feito em 2026-11-12** (`UPDATE_COMPLETE`) |
 | SSM | `/toyotatech/garage/ingest/key` existe, `SecureString` (verificado em 2026-11-12; leitura pelo `LabRole` confirmada por 401 no ingest) |
-| Board Project 30 | **83 Done** · **10 Backlog** · total 93; #264 em **Done** |
+| Board Project 30 | **80 Done** · **3 In Progress** · **10 Backlog** · total 93; #264 em **Done** |
 | Branch protection | `main` exige 1 aprovação; merge do #294 exigiu `--admin` |
 
 > Os valores de 2026-10-07 abaixo (concorrência, throttle, Cognito, ApiUrl) foram medidos em 2026-10-08 e não reconferidos depois — a credencial não estava disponível.
@@ -62,9 +62,9 @@ Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais u
 
 ### Estado dos cards
 
-#295, #296 e #308 em **Done**, issues fechadas após a auditoria de segurança e a revalidação dos gates.
+#295, #296 e #308 em **In Progress**, issues reabertas. O Senhor determinou que os cards não vão para Done até nova ordem; o estado anterior de Done foi revertido.
 
-> Project 30 verificado via GraphQL em 2026-11-13: os três itens estão com `Status=Done`, `isArchived=false` e as issues `CLOSED`. Se a view não exibir, atualizar a página do board.
+> Project 30 verificado via GraphQL em 2026-11-13: os três itens estão com `Status=In Progress`, `isArchived=false` e as issues `OPEN`.
 
 ### Pendências conhecidas
 
@@ -497,11 +497,12 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **Wave 2** — #303–#307 (documentos), #310–#312 (conteúdo) e #313 (recall), em lanes sequenciais.
-2. **Rate limit no `/profile`** — mitigar enumeração de CPFs via 409 e squatting (achado MEDIUM da auditoria).
-3. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret); bloqueado por insumo externo e ação AWS.
-4. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe.
-5. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
+1. **Concluir a Wave 1** — #295, #296 e #308 seguem em `In Progress`; faltam deploy/validação e pendências da auditoria (rate limit, reservas órfãs, aviso de demonstração, teste de UI).
+2. **Wave 2** — #303–#307 (documentos), #310–#312 (conteúdo) e #313 (recall), em lanes sequenciais.
+3. **Rate limit no `/profile`** — mitigar enumeração de CPFs via 409 e squatting (achado MEDIUM da auditoria).
+4. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret); bloqueado por insumo externo e ação AWS.
+5. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe.
+6. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
 
 > `develop` @ `d781d86`; CI 5/5. Deploy de `78d8720` feito em 2026-11-12. Nenhuma ação AWS nesta sessão.
 

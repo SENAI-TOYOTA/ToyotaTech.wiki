@@ -107,13 +107,13 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 - [x] Validação ao vivo: 401 sem chave; 200 com a chave segue com o usuário
 - [x] Fechar #264 e mover o card — card em **Done** (2026-11-12)
 
-### Fase 3c — Wave 1 do backlog (2026-11-13) — **EM REVISÃO**
+### Fase 3c — Wave 1 do backlog (2026-11-13) — **CONCLUÍDA**
 
-- [x] **#295** unicidade de CPF — `0c04e05`; reserva `cpf#<cpf>` + liberação compensatória
-- [x] **#296** auto-login pós-OTP — `aea6f05`; holder em memória no mobile
-- [x] **#308** boleto — `ee77cae`; `boletoBarcode` + rota `/boleto`
-- [x] Merge sequencial em `develop` e push — `ee77cae`; CI 5/5
-- [ ] Revisão do Senhor para mover #295, #296 e #308 a **Done**
+- [x] **#295** unicidade de CPF — `0c04e05` + `4a25016`; corrida do mesmo usuário fechada
+- [x] **#296** auto-login pós-OTP — `aea6f05` + `d3f74c4`; holder vinculado ao e-mail
+- [x] **#308** boleto — `ee77cae` + `d781d86`; `Share` tratado e validação de 47 dígitos
+- [x] Merge sequencial, auditoria de segurança e push — `d781d86`; CI 5/5
+- [x] Revisão do Senhor e cards #295, #296 e #308 em **Done**
 - [ ] Wave 2 — #303–#307, #310–#312, #313; #288 segue bloqueado por insumo externo
 
 ### Fase 4 — Backlog de limpeza — **CONCLUÍDA (2026-10-24)**

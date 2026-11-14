@@ -12,7 +12,7 @@
 8. `fetchMe` GET /me (ProfileFunction)
 9. Perfil incompleto (`needsProfile`) → `profile-setup.tsx`
 
-> **Auto-login pós-OTP (2026-11-13, #296):** o backend continua sem emitir tokens no `/auth/verify-email` — o Cognito não permite. A senha nunca é persistida nem trafega por params de rota; o holder é limpo ao consumir.
+> **Auto-login pós-OTP (2026-11-13, #296):** o backend continua sem emitir tokens no `/auth/verify-email` — o Cognito não permite. A senha nunca é persistida nem trafega por params de rota; o holder é vinculado ao e-mail e limpo ao consumir, em e-mail divergente e no unmount de `verify-email`.
 
 ## Fluxo Google (PKCE)
 

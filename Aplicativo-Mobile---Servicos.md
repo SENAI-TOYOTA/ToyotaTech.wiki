@@ -29,11 +29,11 @@ Todas sujeitas a rate limit por IP+rota (ver [Rate Limiting](Backend-Rate-Limiti
 
 | Função | Papel |
 |---|---|
-| `setPendingRegistrationPassword(password)` | grava a senha em memória após o `register` |
-| `consumePendingRegistrationPassword()` | lê e limpa (leitura única) no `verify-email` |
+| `setPendingRegistrationPassword(email, password)` | grava e-mail normalizado + senha após o `register` |
+| `consumePendingRegistrationPassword(email)` | lê e limpa; só devolve se o e-mail corresponder |
 | `clearPendingRegistrationPassword()` | descarta o valor em falha/abandono |
 
-Não há persistência nem tráfego por params de rota. Usado pelo auto-login pós-OTP (#296).
+Não há persistência nem tráfego por params de rota. O holder é limpo no consumo, em e-mail divergente e no unmount de `verify-email`. Usado pelo auto-login pós-OTP (#296).
 
 ## garage.ts - Garagem
 

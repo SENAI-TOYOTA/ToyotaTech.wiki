@@ -8,12 +8,12 @@ Documento de continuidade. Última atualização: **2026-11-13**.
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `ee77cae`, sincronizado com `origin/develop`; **`main`** @ `a22a61d` |
-| CI | **5 workflows success** em `ee77cae` |
-| Testes locais | **282** pytest · **108** jest (12 suítes) · ruff ok · tsc/eslint/prettier ok |
+| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `d781d86`, sincronizado com `origin/develop`; **`main`** @ `a22a61d` |
+| CI | **5 workflows success** em `d781d86` |
+| Testes locais | **284** pytest · **112** jest (12 suítes) · ruff ok · tsc/eslint/prettier ok |
 | Stack `toyotatech` | **deploy de `78d8720` feito em 2026-11-12** (`UPDATE_COMPLETE`) |
 | SSM | `/toyotatech/garage/ingest/key` existe, `SecureString` (verificado em 2026-11-12; leitura pelo `LabRole` confirmada por 401 no ingest) |
-| Board Project 30 | **80 Done** · **3 In Review** · **10 Backlog** · total 93; #264 em **Done** |
+| Board Project 30 | **83 Done** · **10 Backlog** · total 93; #264 em **Done** |
 | Branch protection | `main` exige 1 aprovação; merge do #294 exigiu `--admin` |
 
 > Os valores de 2026-10-07 abaixo (concorrência, throttle, Cognito, ApiUrl) foram medidos em 2026-10-08 e não reconferidos depois — a credencial não estava disponível.
@@ -46,23 +46,23 @@ O **usuário** `voclabs` tem `ssm:GetParameter` (provado: pedir o inexistente de
 
 ## Wave 1 — #295, #296, #308 (2026-11-13)
 
-Três lanes paralelas em worktrees, merge sequencial em `develop` e push `ee77cae`. CI 5/5 verde.
+Três lanes paralelas em worktrees, merge sequencial em `develop`, auditoria de segurança e push `d781d86`. CI 5/5 verde.
 
 | Card | Commit | Entrega |
 |---|---|---|
-| #295 | `0c04e05` | Reserva de CPF `cpf#<cpf>` na ProfilesTable com `ownerUserId`; `PutItem` condicional + liberação compensatória; 409 em colisão |
-| #296 | `aea6f05` | Auto-login após OTP via holder de memória de leitura única; fallback para login; backend intacto |
-| #308 | `ee77cae` | `boletoBarcode` determinístico + rota `/boleto` in-app; linha digitável selecionável e `Share` |
+| #295 | `0c04e05` + `4a25016` | Reserva de CPF `cpf#<cpf>` com `ownerUserId`; condição aceita o CPF alvo; liberação só em falha condicional definitiva; 409 em colisão |
+| #296 | `aea6f05` + `d3f74c4` | Auto-login após OTP com holder vinculado ao e-mail, leitura única e limpeza no unmount; fallback para login |
+| #308 | `ee77cae` + `d781d86` | `boletoBarcode` determinístico + `/boleto`; `Share` com erro tratado, validação de 47 dígitos e disponibilidade alinhada |
 
 ### #295 — decisão técnica
 
-`TransactWriteItems` foi descartado: o `moto` aceita valores nativos no `Item`, enquanto o botocore/AWS real exige `AttributeValue` (`{"S": ...}`); não há payload que passe nos dois. A solução final é a alternativa prevista no card — `PutItem` condicional da reserva + `delete` compensatório quando o perfil não é gravado. A reserva é idempotente para o mesmo `ownerUserId`.
+`TransactWriteItems` foi descartado: o `moto` aceita valores nativos no `Item`, enquanto o botocore/AWS real exige `AttributeValue` (`{"S": ...}`); não há payload que passe nos dois. A solução final é a alternativa prevista no card — `PutItem` condicional da reserva + `delete` compensatório apenas em falha condicional definitiva em que o perfil não ficou com o CPF alvo. A condição do perfil aceita `cpf = :target_cpf`, o que fecha a corrida de duas requisições do mesmo usuário. Falhas transientes preservam a reserva.
 
 Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais usam `get_item`; qualquer `scan` futuro precisa filtrar o prefixo.
 
 ### Estado dos cards
 
-#295, #296 e #308 em **In Review**. `Done` somente após revisão do Senhor sem alterações pendentes.
+#295, #296 e #308 em **Done**, issues fechadas após a auditoria de segurança e a revalidação dos gates.
 
 ### Pendências conhecidas
 
@@ -495,13 +495,13 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **Revisão da Wave 1** — #295, #296 e #308 estão em `In Review`; `Done` só após revisão sem alterações.
-2. **Wave 2** — #303–#307 (documentos), #310–#312 (conteúdo) e #313 (recall), em lanes sequenciais.
+1. **Wave 2** — #303–#307 (documentos), #310–#312 (conteúdo) e #313 (recall), em lanes sequenciais.
+2. **Rate limit no `/profile`** — mitigar enumeração de CPFs via 409 e squatting (achado MEDIUM da auditoria).
 3. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret); bloqueado por insumo externo e ação AWS.
 4. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe.
 5. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
 
-> `develop` @ `ee77cae`; CI 5/5. Deploy de `78d8720` feito em 2026-11-12. Nenhuma ação AWS nesta sessão.
+> `develop` @ `d781d86`; CI 5/5. Deploy de `78d8720` feito em 2026-11-12. Nenhuma ação AWS nesta sessão.
 
 ## Contexto
 Projeto acadêmico SENAI/Toyota: mobile Expo (SDK 57) + web Next + backend serverless AWS Academy (SAM, Lambda Py3.12, DynamoDB, Cognito). Fluxo humano no board; sem ação AWS sem autorização.

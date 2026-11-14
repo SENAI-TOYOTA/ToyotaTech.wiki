@@ -1,6 +1,6 @@
 # Plano de Ação
 
-Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-11-13** (base `develop @ d781d86`, `main @ a22a61d`).
+Documento de execução. Criado em **2026-09-29** (base `develop @ eb80670`). **Atualizado em 2026-11-13** (base `develop @ aa21085`, `main @ a22a61d`).
 
 Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o rol de próximos passos do [Handoff](Handoff). As fases abaixo preservam o histórico; o estado corrente fica no Handoff e na seção 1.
 
@@ -8,15 +8,15 @@ Sequência fechada de trabalho, com issues e cards correspondentes. Substitui o 
 
 | Item | Estado |
 |---|---|
-| `develop` / `main` | `d781d86` / `a22a61d`, sincronizados, árvore limpa |
+| `develop` / `main` | `aa21085` / `a22a61d`, sincronizados, árvore limpa |
 | CI | 5 workflows **success** (inclui `client-lint`) |
-| Qualidade backend | `ruff check` ✓ · `ruff format --check` (43) ✓ · detector comments ✓ · **284 pytest** ✓ |
-| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **112 jest** em 12 suítes ✓ |
-| Deploy do HEAD | **não feito** — o ar está em `78d8720`; `develop` em `d781d86` |
-| Lab AWS | **sem credencial ativa nesta sessão** — ver Handoff |
+| Qualidade backend | `ruff check` ✓ · `ruff format --check` (43) ✓ · detector comments ✓ · **287 pytest** ✓ |
+| Qualidade mobile | `tsc --noEmit` ✓ · `eslint` ✓ · `prettier` ✓ · **120 jest** em 14 suítes ✓ |
+| Deploy do HEAD | **feito** — `3b89c74` na stack `toyotatech`, `UPDATE_COMPLETE` em 2026-11-14 UTC |
+| Lab AWS | credencial fornecida nesta sessão, usada só na mesma chamada; expira no fim |
 | Credenciais | só via `export` na MESMA chamada (não persistem) |
 | `~/.aws/credentials` | guarda credencial antiga; **escrita negada** no ambiente |
-| Stack `toyotatech` | **`UPDATE_COMPLETE`** no deploy de `78d8720` (2026-11-12), sem rollback |
+| Stack `toyotatech` | **`UPDATE_COMPLETE`** no deploy de `3b89c74` (2026-11-14 UTC), concorrência 9/10 |
 | Docker / `moto` | Docker indisponível; `moto` instalado | Chromium headless disponível |
 
 ### Cards alterados em 2026-10-07
@@ -109,12 +109,12 @@ Ordem sugerida: **#285 → #286 → #282 → #283 → #284**.
 
 ### Fase 3c — Wave 1 do backlog (2026-11-13) — **EM ANDAMENTO**
 
-- [x] **#295** unicidade de CPF — `0c04e05` + `4a25016`; corrida do mesmo usuário fechada
-- [x] **#296** auto-login pós-OTP — `aea6f05` + `d3f74c4`; holder vinculado ao e-mail
-- [x] **#308** boleto — `ee77cae` + `d781d86`; `Share` tratado e validação de 47 dígitos
-- [x] Merge sequencial, auditoria de segurança e push — `d781d86`; CI 5/5
-- [ ] Cards #295, #296 e #308 permanecem em **In Progress** por decisão do Senhor; não mover para Done
-- [ ] Concluir pendências da auditoria e deploy/validação
+- [x] **#295** unicidade de CPF — `0c04e05` + `4a25016` + `3b89c74`; corrida fechada e rate limit no `/profile`
+- [x] **#296** auto-login pós-OTP — `aea6f05` + `d3f74c4` + `8cad1aa`; 429 e testes de tela
+- [x] **#308** boleto — `ee77cae` + `d781d86` + `de512ba`; backfill, aviso e testes de tela
+- [x] Merge sequencial, auditoria, correções finais e deploy — `3b89c74`, `UPDATE_COMPLETE`
+- [ ] Cards #295, #296 e #308 permanecem em **In Progress** por decisão do Senhor
+- [ ] Duplicidade legada de CPF (2 perfis, final `9899`) e validação em aparelho/web
 - [ ] Wave 2 — #303–#307, #310–#312, #313; #288 segue bloqueado por insumo externo
 
 ### Fase 4 — Backlog de limpeza — **CONCLUÍDA (2026-10-24)**

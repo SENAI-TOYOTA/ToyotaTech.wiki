@@ -2,14 +2,14 @@
 
 Issue [#260](https://github.com/SENAI-TOYOTA/ToyotaTech/issues/260) — mitigação de enumeração e brute-force em check-email / login / register / verify.
 
-> **O token bucket só cobre `/auth/*`.** As demais rotas dependem apenas do throttle da stage. Ver "Lacuna conhecida" no fim.
+> **O token bucket cobre `/auth/*` e `PUT /profile`.** As demais rotas dependem apenas do throttle da stage.
 
 ## Camadas
 
 | Camada | Regra | Onde |
 |---|---|---|
 | HTTP API | Burst **10** / Rate **20** req/s (por stage) | `template.yaml` → `DefaultRouteSettings` |
-| Lambda (token bucket) | **20** tokens por `route#ip`, refill **1/s**, TTL **1h** — **só `/auth/*`** | `common/ratelimit.py` |
+| Lambda (token bucket) | **20** tokens por `route#ip`, refill **1/s**, TTL **1h** — `/auth/*` e `PUT /profile` | `common/ratelimit.py` |
 | Cognito | `LimitExceededException` / `TooManyRequestsException` → **429** | `flows.py` + `handler.THROTTLING_CODES` |
 | WAF | **Fora de escopo** (ver abaixo) | — |
 
@@ -55,7 +55,7 @@ Todas as rotas do AuthFunction (rate limit por rota, não global):
 
 OPTIONS e PreSignUp não passam pelo bucket.
 
-**Não vale para:** `/me`, `/profile`, `/garage/*`. Essas rotas só têm o throttle da stage.
+**Não vale para:** `GET /me`, `GET /profile` e `/garage/*`. `PUT /profile` usa o bucket desde `3b89c74`.
 
 ## `POST /garage/ingest` — chave compartilhada
 
@@ -70,7 +70,7 @@ A rota `POST /garage/ingest` (`TrackingFunction`) **não** usa JWT de usuário, 
 | `authenticated_user()` | **não** (por desenho) | sim |
 | chave no header `X-Ingest-Key` | **sim** | — |
 | authorizer JWT no template | **não** (por desenho) | — |
-| token bucket | **não** | `/auth/*` tem |
+| token bucket | **não** | `/auth/*` e `PUT /profile` têm |
 
 ### Onde a chave mora
 
@@ -122,7 +122,7 @@ A issue diz que quem sabe um chassi "sobrescreve o tracking". O ingest não sobr
 - `test_register_worst_case.py`, `test_login_worst_case.py` (throttling Cognito → 429)
 - `test_auth_functional.py`
 
-Rodar: `ruff check apps/server` e `python3 -m pytest apps/server -q` (auth, tracking e tests/contract — **284 testes** em 2026-11-13)
+Rodar: `ruff check apps/server` e `python3 -m pytest apps/server -q` (auth, tracking e tests/contract — **287 testes** em 2026-11-13)
 
 ## Pendência operacional
 

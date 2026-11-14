@@ -11,7 +11,7 @@ ruff format --check apps/server
 python3 -m pytest apps/server -q
 ```
 
-Referência recente (2026-11-13): **ruff clean, 43 arquivos formatados**, **284 passed**.
+Referência recente (2026-11-13): **ruff clean, 43 arquivos formatados**, **287 passed**.
 
 ## Layout
 
@@ -59,9 +59,9 @@ Há 1 `conftest.py` central em `apps/server/conftest.py` (sys.path, env stubs e 
 | Workflow | O que roda |
 |---|---|
 | `backend-lint.yml` | `ruff check`, `ruff format --check`, detector de comentários via `tokenize` |
-| `backend-tests.yml` | `pytest apps/server` (**284** testes) |
+| `backend-tests.yml` | `pytest apps/server` (**287** testes) |
 | `frontend-lint.yml` | `tsc --noEmit`, `eslint`, `prettier` (mobile) |
-| `frontend-tests.yml` | `jest` (mobile, **112** testes em 12 suítes) |
+| `frontend-tests.yml` | `jest` (mobile, **120** testes em 14 suítes) |
 | `client-lint.yml` | `tsc --noEmit`, `eslint` (`apps/client`) — criado em 2026-10-23 |
 
 Gate antes de push: ruff + pytest no backend, tsc + eslint + prettier + jest no mobile, tsc + eslint no client.

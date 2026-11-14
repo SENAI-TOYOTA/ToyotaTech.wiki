@@ -77,9 +77,9 @@ Eventos úteis: `Rate limit store error.`, `Cognito error.`, `Internal error.` (
 | Lab | Ativo em 2026-10-06; credenciais só via `export` na mesma chamada |
 | Decisão | WAF não aplicável a HTTP API no lab (WebACL só aceita REST API) |
 | ~~Legado~~ | `apps/server/legacy/auth_handler.py` **removido** — #234 fechada |
-| Pendente | Rate limit no `/profile`; reservas de CPF órfãs; #288 (Google IdP) |
+| Pendente | Duplicidade legada de CPF; teste em aparelho/web; #288 (Google IdP) |
 
 ## Board (Project 30)
 
 Fluxo: Backlog → In Progress → In Review → Done.  
-Board em 2026-11-13: **Done (80)** · **In Progress (3)** #295, #296, #308 · **Backlog (10)** · total 93.
+Board em 2026-11-13: **Done (80)** · **In Progress (3)** #295, #296, #308 · **Backlog (10)** · total 93. Deploy `3b89c74` em produção.

@@ -4,14 +4,14 @@ Documento de continuidade. Última atualização: **2026-11-13**.
 
 > O roteiro de trabalho está em **[Plano de Ação](Plano-de-Acao)**. Esta página guarda o estado.
 
-## Estado do ambiente (2026-11-12)
+## Estado do ambiente (2026-11-13)
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `d781d86`, sincronizado com `origin/develop`; **`main`** @ `a22a61d` |
-| CI | **5 workflows success** em `d781d86` |
-| Testes locais | **284** pytest · **112** jest (12 suítes) · ruff ok · tsc/eslint/prettier ok |
-| Stack `toyotatech` | **deploy de `78d8720` feito em 2026-11-12** (`UPDATE_COMPLETE`) |
+| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `aa21085`, sincronizado com `origin/develop`; **`main`** @ `a22a61d` |
+| CI | **5 workflows success** em `aa21085` |
+| Testes locais | **287** pytest · **120** jest (14 suítes) · ruff ok · tsc/eslint/prettier ok |
+| Stack `toyotatech` | **deploy de `3b89c74` feito em 2026-11-14 UTC** (`UPDATE_COMPLETE`) |
 | SSM | `/toyotatech/garage/ingest/key` existe, `SecureString` (verificado em 2026-11-12; leitura pelo `LabRole` confirmada por 401 no ingest) |
 | Board Project 30 | **80 Done** · **3 In Progress** · **10 Backlog** · total 93; #264 em **Done** |
 | Branch protection | `main` exige 1 aprovação; merge do #294 exigiu `--admin` |
@@ -29,14 +29,14 @@ Entregue em `9c8a26d` (autenticação) e consolidado em `6d236b7`, `07f675c`, `d
 - `INGEST_KEY_PARAMETER_NAME` no template.
 - Caminho de invocação direta IoT **removido**, junto com `extract_iot_tracking_payload` e `TRACKING_FIELDS`. O template não declara trigger IoT, então só era alcançável por `lambda:InvokeFunction`.
 - Simulador manda `X-Ingest-Key` e avisa no log em vez de postar num 401 engolido pelo `except`.
-- **275 pytest** na época (284 hoje). Mutação verificada 3 vezes: neutralizar a comparação, remover o guard de presença e degradar o erro de SSM **cada uma quebra a suíta**.
+- **275 pytest** na época (287 hoje). Mutação verificada 3 vezes: neutralizar a comparação, remover o guard de presença e degradar o erro de SSM **cada uma quebra a suíta**.
 
 ### Validação (2026-11-12)
 
 1. Deploy de `78d8720`: `UPDATE_COMPLETE`; `TrackingFunction` atualizada.
 2. `POST /garage/ingest` sem chave: **401** `Chave de ingest inválida.` — confirma a chave ativa e a leitura do SSM pelo `LabRole`.
 3. Cache da chave com TTL de 300s; leitura consistente na Garage e no log de eventos.
-4. Testes locais: **275 pytest** na época (284 hoje); ruff e formatação verdes.
+4. Testes locais: **275 pytest** na época (287 hoje); ruff e formatação verdes.
 
 ### IAM — parede de permissão, não falta de sondagem
 
@@ -46,30 +46,31 @@ O **usuário** `voclabs` tem `ssm:GetParameter` (provado: pedir o inexistente de
 
 ## Wave 1 — #295, #296, #308 (2026-11-13)
 
-Três lanes paralelas em worktrees, merge sequencial em `develop`, auditoria de segurança e push `d781d86`. CI 5/5 verde.
+Três lanes paralelas em worktrees, merge sequencial em `develop`, auditoria de segurança, correções finais e deploy de `3b89c74`. CI 5/5 verde.
 
 | Card | Commit | Entrega |
 |---|---|---|
-| #295 | `0c04e05` + `4a25016` | Reserva de CPF `cpf#<cpf>` com `ownerUserId`; condição aceita o CPF alvo; liberação só em falha condicional definitiva; 409 em colisão |
-| #296 | `aea6f05` + `d3f74c4` | Auto-login após OTP com holder vinculado ao e-mail, leitura única e limpeza no unmount; fallback para login |
-| #308 | `ee77cae` + `d781d86` | `boletoBarcode` determinístico + `/boleto`; `Share` com erro tratado, validação de 47 dígitos e disponibilidade alinhada |
+| #295 | `0c04e05` + `4a25016` + `3b89c74` | Reserva de CPF `cpf#<cpf>` + condição do CPF alvo + rate limit em `PUT /profile`; backfill executado na AWS |
+| #296 | `aea6f05` + `d3f74c4` + `8cad1aa` | Auto-login com holder vinculado ao e-mail; falha do auto-login mostra erro/`retryAfter` e oferece login; testes de tela |
+| #308 | `ee77cae` + `d781d86` + `de512ba` | `boletoBarcode` + backfill em garagens legadas; `Share` tratado; aviso de demonstração e testes de tela |
 
 ### #295 — decisão técnica
 
-`TransactWriteItems` foi descartado: o `moto` aceita valores nativos no `Item`, enquanto o botocore/AWS real exige `AttributeValue` (`{"S": ...}`); não há payload que passe nos dois. A solução final é a alternativa prevista no card — `PutItem` condicional da reserva + `delete` compensatório apenas em falha condicional definitiva em que o perfil não ficou com o CPF alvo. A condição do perfil aceita `cpf = :target_cpf`, o que fecha a corrida de duas requisições do mesmo usuário. Falhas transientes preservam a reserva.
+`TransactWriteItems` foi descartado: o `moto` aceita valores nativos no `Item`, enquanto o botocore/AWS real exige `AttributeValue` (`{"S": ...}`); não há payload que passe nos dois. A solução final é a alternativa prevista no card — `PutItem` condicional da reserva + `delete` compensatório apenas em falha condicional definitiva em que o perfil não ficou com o CPF alvo. A condição do perfil aceita `cpf = :target_cpf`, o que fecha a corrida de duas requisições do mesmo usuário. Falhas transientes preservam a reserva. O `PUT /profile` passou a usar o token bucket (`RATE_LIMIT_TABLE_NAME`) para reduzir enumeração de CPF.
 
-Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais usam `get_item`; qualquer `scan` futuro precisa filtrar o prefixo.
+Itens com `userId` prefixado `cpf#` convivem na ProfilesTable. Leitores atuais usam `get_item`; qualquer `scan` futuro precisa filtrar o prefixo. O backfill de 2026-11-13 criou 1 reserva para 2 perfis com CPF e encontrou 1 duplicidade legada (CPF final `9899`), ainda pendente de decisão.
 
 ### Estado dos cards
 
-#295, #296 e #308 em **In Progress**, issues reabertas. O Senhor determinou que os cards não vão para Done até nova ordem; o estado anterior de Done foi revertido.
+#295, #296 e #308 em **In Progress**, issues abertas. O Senhor determinou que os cards não vão para Done até nova ordem. O código e o backend estão em produção (`3b89c74`).
 
 > Project 30 verificado via GraphQL em 2026-11-13: os três itens estão com `Status=In Progress`, `isArchived=false` e as issues `OPEN`.
 
 ### Pendências conhecidas
 
-- #295: CPFs legados já duplicados exigem remediação manual; o primeiro a salvar mantém a reserva.
-- #308: garagens persistidas antes do campo não têm `boletoBarcode` e exibem "Boleto indisponível".
+- #295: duplicidade legada de CPF (2 perfis, final `9899`) exige decisão de qual conta é legítima.
+- #296: fluxo de tela coberto em Jest, mas não exercitado em aparelho/web contra Cognito real.
+- #308: aviso de demonstração e backfill aplicados; falta validação visual no aparelho.
 - Wave 2 (#303–#307, #310–#312, #313) e #288 permanecem no Backlog.
 
 ## Erros meus nesta sessão, para não repetir
@@ -497,14 +498,13 @@ O passo 4 é o que mudou o resultado. No **#261** ele pegou um erro meu que nenh
 Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, porque um request de controle foi necessário para isolar a causa. Declarar o número não impede desvios; **o que impede é dizer o que se aprendeu**.
 
 ## Próximos passos
-1. **Concluir a Wave 1** — #295, #296 e #308 seguem em `In Progress`; faltam deploy/validação e pendências da auditoria (rate limit, reservas órfãs, aviso de demonstração, teste de UI).
+1. **Concluir a Wave 1** — #295, #296 e #308 seguem em `In Progress`; falta decidir a duplicidade de CPF e validar o app em aparelho/web.
 2. **Wave 2** — #303–#307 (documentos), #310–#312 (conteúdo) e #313 (recall), em lanes sequenciais.
-3. **Rate limit no `/profile`** — mitigar enumeração de CPFs via 409 e squatting (achado MEDIUM da auditoria).
-4. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret); bloqueado por insumo externo e ação AWS.
-5. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe.
-6. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
+3. **#288** — provisionar o IdP Google (projeto Google Cloud, consent screen, Client ID/Secret); bloqueado por insumo externo e ação AWS.
+4. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe.
+5. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
 
-> `develop` @ `d781d86`; CI 5/5. Deploy de `78d8720` feito em 2026-11-12. Nenhuma ação AWS nesta sessão.
+> `develop` @ `aa21085`; CI 5/5. Deploy do código `3b89c74` em 2026-11-14 UTC; concorrência 9/10. Nenhuma invocação de Lambda na validação.
 
 ## Contexto
 Projeto acadêmico SENAI/Toyota: mobile Expo (SDK 57) + web Next + backend serverless AWS Academy (SAM, Lambda Py3.12, DynamoDB, Cognito). Fluxo humano no board; sem ação AWS sem autorização.

@@ -7,7 +7,7 @@
 3. Existe → `login.tsx` | Não existe → `register.tsx`
 4. Registro: `register` POST /auth/register (201) → Cognito `sign_up`, OTP por email
 5. `verifyEmail` POST /auth/verify-email (código 6 dígitos)
-6. Auto-login: a senha fica em holder de memória de leitura única (`services/pendingRegistration.ts`) entre `register` e `verify-email`; após o OTP o app chama `login` POST /auth/login → `initiate_auth` (USER_PASSWORD_AUTH) e aplica a sessão. Se o holder não existir (app reiniciado) ou o login falhar, cai em `login.tsx`.
+6. Auto-login: a senha fica em holder de memória de leitura única (`services/pendingRegistration.ts`) entre `register` e `verify-email`; após o OTP o app chama `login` POST /auth/login → `initiate_auth` (USER_PASSWORD_AUTH) e aplica a sessão. Se o holder não existir (app reiniciado) ou o login falhar, cai em `login.tsx`. Falha de auto-login (inclusive 429) exibe a mensagem/`retryAfter` e oferece o botão "Ir para login".
 7. Tokens salvos em SecureStore
 8. `fetchMe` GET /me (ProfileFunction)
 9. Perfil incompleto (`needsProfile`) → `profile-setup.tsx`

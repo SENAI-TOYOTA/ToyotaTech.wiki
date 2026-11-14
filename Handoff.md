@@ -3,13 +3,15 @@
 Documento de continuidade. Última atualização: **2026-11-13**.
 
 > O roteiro de trabalho está em **[Plano de Ação](Plano-de-Acao)**. Esta página guarda o estado.
+>
+> Retomada rápida: **`PENDENCIAS.md`** no repo (seção 0) — cards #295/#296/#308 em `In Progress`.
 
 ## Estado do ambiente (2026-11-13)
 
 | Item | Estado |
 |---|---|
-| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `aa21085`, sincronizado com `origin/develop`; **`main`** @ `a22a61d` |
-| CI | **5 workflows success** em `aa21085` |
+| Repo | `SENAI-TOYOTA/ToyotaTech` — **`develop`** @ `98b8cf0`, sincronizado com `origin/develop`; **`main`** @ `a22a61d` |
+| CI | **5 workflows success** em `98b8cf0` |
 | Testes locais | **287** pytest · **120** jest (14 suítes) · ruff ok · tsc/eslint/prettier ok |
 | Stack `toyotatech` | **deploy de `3b89c74` feito em 2026-11-14 UTC** (`UPDATE_COMPLETE`) |
 | SSM | `/toyotatech/garage/ingest/key` existe, `SecureString` (verificado em 2026-11-12; leitura pelo `LabRole` confirmada por 401 no ingest) |
@@ -504,7 +506,7 @@ Detalhe do caso: a primeira validação usou 3 requests em vez das 2 orçadas, p
 4. **Poda de branches** — `origin/chatbot-toyota-giza` e `origin/feature/web-restructure` seguem sem merge; decisão da equipe.
 5. Histórico de limpeza: [Backlog de Limpeza](Backlog-Limpeza) (itens de #269–#280 concluídos)
 
-> `develop` @ `aa21085`; CI 5/5. Deploy do código `3b89c74` em 2026-11-14 UTC; concorrência 9/10. Nenhuma invocação de Lambda na validação.
+> `develop` @ `98b8cf0`; CI 5/5. Deploy do código `3b89c74` em 2026-11-14 UTC; concorrência 9/10. Nenhuma invocação de Lambda na validação.
 
 ## Contexto
 Projeto acadêmico SENAI/Toyota: mobile Expo (SDK 57) + web Next + backend serverless AWS Academy (SAM, Lambda Py3.12, DynamoDB, Cognito). Fluxo humano no board; sem ação AWS sem autorização.

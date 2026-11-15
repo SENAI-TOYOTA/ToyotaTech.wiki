@@ -7,9 +7,8 @@
 - URL base: `EXPO_PUBLIC_API_URL`
 - Headers: `Content-Type: application/json` + `Authorization: Bearer <token>` se fornecido
 - Classe `ApiError extends Error { status: number }`
-- `apiErrorMessage(error, fallback)`: extrai `message` e `retryAfter` de `ApiError` para exibição
 - Suporte: GET, POST, PUT
-- **429:** corpo inclui `retryAfter`; o app **informa** o tempo de espera e **não faz retry automático**
+- **429:** corpo inclui `retryAfter`; tratar com backoff (não mascarar como erro genico)
 
 ## auth.ts - Autenticação
 
@@ -26,7 +25,15 @@
 
 Todas sujeitas a rate limit por IP+rota (ver [Rate Limiting](Backend-Rate-Limiting)).
 
-> **Auto-login pós-OTP removido.** Não existe `services/pendingRegistration.ts` no código: `(auth)/verify-email.tsx` redireciona para `/(auth)/login` com o e-mail pré-preenchido após o código ser aceito.
+### pendingRegistration.ts - Senha efêmera do cadastro
+
+| Função | Papel |
+|---|---|
+| `setPendingRegistrationPassword(email, password)` | grava e-mail normalizado + senha após o `register` |
+| `consumePendingRegistrationPassword(email)` | lê e limpa; só devolve se o e-mail corresponder |
+| `clearPendingRegistrationPassword()` | descarta o valor em falha/abandono |
+
+Não há persistência nem tráfego por params de rota. O holder é limpo no consumo, em e-mail divergente e no unmount de `verify-email`. Usado pelo auto-login pós-OTP (#296).
 
 ## garage.ts - Garagem
 
@@ -36,7 +43,7 @@ Todas sujeitas a rate limit por IP+rota (ver [Rate Limiting](Backend-Rate-Limiti
 | `resolveGarage(token)` | /garage/resolve | POST | GarageFunction |
 | `linkGaragePurchase(token, ...)` | /garage/link | POST | GarageFunction |
 
-`GarageFinancing` (`types/garage.ts`) expõe `bank`, `contractNumber?`, `paidInstallments`, `totalInstallments`, `installmentAmount`, `nextDueDate`, `boletoAvailable`, `status?`. A tela `(tabs)/financing` usa `boletoAvailable` apenas para habilitar/desabilitar o botão "Acessar boleto"; **não existe campo `boletoBarcode` nem rota de boleto** no app.
+`GarageFinancing` inclui `boletoBarcode?: string` (47 dígitos) desde #308; a tela `/boleto` consome o campo e formata a linha digitável.
 
 ## profile.ts - Perfil
 

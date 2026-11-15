@@ -4,7 +4,7 @@
 
 ```
 Não autenticado → (auth)/index.tsx → login ou register
-Register → verify-email → (auth)/login (e-mail pré-preenchido)
+Register → verify-email → (auto-login) home/profile-setup
 Google OAuth (PKCE) → tokens → fetchMe → profile-setup? → home
 Autenticado sem perfil (fullName/birthDate/cpf incompleto) → /profile-setup → /home
 Autenticado com perfil → (tabs)/home
@@ -33,22 +33,22 @@ Guards: `isAuthenticated`, `isInAuthGroup`, `isInProfileSetup`, `needsProfile` c
 ### `(auth)/verify-email.tsx`
 - OTP 6 dígitos (react-native-otp-entry)
 - Botões Verificar (`verifyEmail`) e Reenviar (`resendVerification`)
-- Sucesso → `router.replace("/(auth)/login")` com o e-mail em params (não há auto-login)
+- Sucesso → auto-login com a senha efêmera em memória; sem ela, fallback para login com o e-mail
 
 ## Telas Autenticadas `(tabs)/` (bottom tabs)
 
-Abas visíveis: `home`, `financing`, `vehicle-management`, `profile`. `tracking` existe no grupo com `href: null` (fora da tab bar).
+_Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notificações agora apenas `notifications.tsx` modal._
 
 ### `(tabs)/home.tsx`
 - Saudação primeiro nome
 - Card hero `corolla-main.png`
-- Botão "Verificar Status" → `router.push("/tracking")`
+- Botão "Verificar Status" → `/tracking` (Stack raiz)
 - Carousel destaques + "Guia e Novidades"
 
 ### `(tabs)/financing.tsx`
-- Card veículo, badge "N / total" parcelas
+- Card veículo, badge "12 / 60" parcelas
 - Contrato: banco, valor, vencimento
-- Botão "Acessar boleto" apenas habilitado/desabilitado por `financing.boletoAvailable`; **não navega** — não existe rota de boleto
+- Botão "Acessar boleto" → `/boleto` (linha digitável e compartilhar); desabilitado com motivo quando indisponível
 
 ### `(tabs)/vehicle-management.tsx`
 - Documentos: Nota fiscal, CRLV-e, Garantia, Manual, Plano revisões
@@ -59,15 +59,6 @@ Abas visíveis: `home`, `financing`, `vehicle-management`, `profile`. `tracking`
 - CPF bloqueado após preenchimento
 - "Sair da conta" + "Salvar" (`updateProfile` PUT /profile)
 
-### `(tabs)/tracking.tsx`
-- Arquivo dentro de `(tabs)`, com `href: null` — não aparece na tab bar
-- Acessada a partir da Home ("Verificar Status")
-- Botão voltar com fallback seguro (`canGoBack` ? `back` : `replace("/home")`)
-- Card veículo
-- Timeline: Início → Pintura → Montagem → Embarque → Trânsito → Entrega
-- Status: completed / current / pending
-- Dados reais via `tracking.ts#fetchTrackingStatus` — GET /garage/status (TrackingFunction mescla GarageTable + TrackingTable). **Não há mock**: chama a API real.
-
 ## Telas Fora das Abas
 
 ### `profile-setup.tsx`
@@ -75,4 +66,19 @@ Abas visíveis: `home`, `financing`, `vehicle-management`, `profile`. `tracking`
 - Nome, data nascimento, CPF
 - Google: opção criar senha via `setPassword` POST /auth/set-password
 
-> `boleto.tsx` e `notifications.tsx` **não existem** no código atual.
+### `tracking.tsx`
+- Rota fora das abas (Stack raiz) acessada a partir da Home ("Verificar Status")
+- Botão voltar com fallback seguro (`canGoBack` ? `back` : `replace('/home')`)
+- Card veículo
+- Timeline: Início → Pintura → Montagem → Embarque → Trânsito → Entrega
+- Status: completed / current / pending
+- Dados reais via `tracking.ts#fetchTrackingStatus` — GET /garage/status (TrackingFunction mescla GarageTable + TrackingTable). **Não há mock**: chama a API real.
+
+### `boleto.tsx`
+- Rota fora das abas (Stack raiz), aberta pelo financiamento
+- Banco, contrato, parcela e vencimento; linha digitável selecionável
+- Compartilhar via `Share` nativo; sem PDF externo e sem dependência nova
+- Estados de skeleton, indisponível e erro
+
+### `notifications.tsx`
+- Modal full-screen placeholder (caixa de entrada vazia)

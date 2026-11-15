@@ -5,24 +5,29 @@ apps/mobile/
 ├── app/                          # Rotas (Expo Router file-based)
 │   ├── _layout.tsx               # Layout raiz + AuthProvider + AppNavigator (guards)
 │   ├── (auth)/
+│   │   ├── _layout.tsx           # AuthScreenLayout
 │   │   ├── index.tsx             # Entrada (email + Google PKCE)
 │   │   ├── login.tsx
 │   │   ├── register.tsx
 │   │   └── verify-email.tsx
 │   ├── (tabs)/
+│   │   ├── _layout.tsx           # bottom tabs
 │   │   ├── home.tsx
 │   │   ├── financing.tsx
+│   │   ├── tracking.tsx          # timeline produção, href: null (fora da tab bar)
 │   │   ├── vehicle-management.tsx
 │   │   └── profile.tsx
-│   ├── profile-setup.tsx
-│   ├── tracking.tsx              # timeline produção (Stack raiz)
-│   ├── boleto.tsx                # boleto in-app (Stack raiz)
-│   └── notifications.tsx
-├── components/                   # Logo.tsx, ui/Button, Card, Badge, Skeleton, Screen, TextField, SocialButton
+│   └── profile-setup.tsx
+├── components/
+│   ├── Logo.tsx
+│   └── ui/                       # Button, InteractivePressable, ScreenSectionHeader, SocialButton, TextInput, VehicleFallback
 ├── contexts/AuthContext.tsx      # SecureStore session
-├── services/                     # api.ts (HTTP única), auth, garage, profile, tracking, sessionStorage, sessionStore, pendingRegistration
+├── hooks/                        # useGarage, useProfileForm
+├── services/                     # api.ts (HTTP única), auth, garage, profile, tracking, sessionStorage, sessionStorage.types, sessionStore
+│   └── __tests__/                # api, apiRenewal, sessionStorage
 ├── types/                        # auth, garage, tracking, profile
-├── __tests__/                    # jest: design system, sessão, tracking, garage, format, pendingRegistration
+├── utils/                        # format, vehicle
+├── __tests__/                    # passwordPolicyParity, profileValidation, sessionPersistence
 ├── theme.ts
 └── profileValidation.ts
 
@@ -55,20 +60,38 @@ apps/client/                      # Next.js 15 (web) — fora do escopo desta wi
 | types | Interfaces TypeScript. |
 | apps/server/services | Domínios isolados, sem import cruzado. |
 | layers/common | Código compartilhado enxuto, sem regra de negócio. |
-| legacy | Monolito até exclusão (Issue #234). |
+
+## Testes mobile
+
+```
+apps/mobile/
+├── __tests__/
+│   ├── passwordPolicyParity.test.ts   # paridade com WEAK_PASSWORDS do server
+│   ├── profileValidation.test.ts
+│   └── sessionPersistence.test.ts
+└── services/__tests__/
+    ├── api.test.ts
+    ├── apiRenewal.test.ts
+    └── sessionStorage.test.ts
+```
+
+Total atual: 6 suítes, 68 testes (`npm test` em 2026-11-15).
 
 ## Testes backend
 
 ```
-apps/server/services/auth/
+apps/server/
 ├── conftest.py
-├── test_auth_functional.py
-├── test_login_worst_case.py
-├── test_register_worst_case.py
-└── test_rate_limit.py
-apps/server/services/tracking/
-├── conftest.py
-└── test_tracking.py
+├── services/auth/
+│   ├── test_auth_functional.py
+│   ├── test_contract_auth.py
+│   ├── test_login_worst_case.py
+│   ├── test_rate_limit.py
+│   └── test_register_worst_case.py
+├── services/garage/test_garage_flows.py
+├── services/profile/test_profile_flows.py
+├── services/tracking/test_tracking.py
+└── tests/contract/test_contract_services.py
 ```
 
 Ver [Testes](Backend-Testes).

@@ -2,8 +2,8 @@
 
 ## Pré-requisitos
 
-- Node.js 18+
-- Expo CLI / EAS CLI
+- Node.js 22 (versão usada nos workflows de CI); 24.19 validado localmente em 2026-11-15
+- Expo CLI / EAS CLI (EAS CLI ≥ 19.0.8, conforme `eas.json`)
 - AWS CLI + SAM CLI
 - Conta AWS Academy (credenciais temporárias LabRole — **expiram**; policy `voc-cancel-cred` invalida o par antigo)
 
@@ -13,10 +13,18 @@ Operação completa: [Backend - Operação](Backend-Operacao)
 
 ```bash
 cd apps/mobile
-npm install
+npm ci
 npm start
 npm run android
 npm run ios
+```
+
+`package-lock.json` é versionado: use `npm ci` para instalar exatamente as versões travadas (1270 pacotes em 2026-11-15).
+
+Gates locais:
+
+```bash
+npx tsc --noEmit && npm run check && npm test
 ```
 
 ## Configuração Mobile (.env)

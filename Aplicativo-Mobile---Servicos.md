@@ -6,9 +6,10 @@
 - Timeout: 15s (AbortController → ApiError 408)
 - URL base: `EXPO_PUBLIC_API_URL`
 - Headers: `Content-Type: application/json` + `Authorization: Bearer <token>` se fornecido
-- Classe `ApiError extends Error { status: number }`
+- Classe `ApiError extends Error { status: number; retryAfter?: number }`
+- `apiErrorMessage(error, fallback)`: devolve mensagem legível e, em 429, acrescenta `Tente novamente em <retryAfter>s`
 - Suporte: GET, POST, PUT
-- **429:** corpo inclui `retryAfter`; tratar com backoff (não mascarar como erro genico)
+- **429:** corpo inclui `retryAfter`; o app **informa** o tempo de espera e **não faz retry automático**
 
 ## auth.ts - Autenticação
 

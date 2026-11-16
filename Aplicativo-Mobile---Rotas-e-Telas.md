@@ -37,7 +37,7 @@ Guards: `isAuthenticated`, `isInAuthGroup`, `isInProfileSetup`, `needsProfile` c
 
 ## Telas Autenticadas `(tabs)/` (bottom tabs)
 
-_Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notificações agora apenas `notifications.tsx` modal._
+_Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Não existe rota de notificações no app._
 
 ### `(tabs)/home.tsx`
 - Saudação primeiro nome
@@ -79,6 +79,3 @@ _Removida: `notifications-tab.tsx` (retornava null) + entrada na tab bar. Notifi
 - Banco, contrato, parcela e vencimento; linha digitável selecionável
 - Compartilhar via `Share` nativo; sem PDF externo e sem dependência nova
 - Estados de skeleton, indisponível e erro
-
-### `notifications.tsx`
-- Modal full-screen placeholder (caixa de entrada vazia)
